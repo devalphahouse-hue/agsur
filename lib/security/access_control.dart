@@ -9,6 +9,7 @@ import '/backend/supabase/database/tables/users.dart';
 /// Mapeamento a partir de `users`:
 ///   profile_type = 'Admin Master'                    → adminMaster (vê tudo)
 ///   profile_type = 'Vendedor'                        → vendedor
+///   profile_type = 'Vendedor' + access_level='vendedor_admin' → vendedorAdmin
 ///   profile_type = 'Admin' + access_level='documentacao' → adminDocumentacao
 ///   profile_type = 'Admin' + access_level (outro/NULL)   → adminRecepcao
 enum PanelRole {

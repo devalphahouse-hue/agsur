@@ -12,6 +12,7 @@ import '/core_ui/core_ui.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/security/credentials_email.dart';
 import '/security/password_utils.dart';
+import '/security/access_control.dart';
 import 'modal_register_seller_model.dart';
 
 export 'modal_register_seller_model.dart';
@@ -29,11 +30,11 @@ class ModalRegisterSellerWidget extends StatefulWidget {
       _ModalRegisterSellerWidgetState();
 }
 
-class _ModalRegisterSellerWidgetState
-    extends State<ModalRegisterSellerWidget> {
+class _ModalRegisterSellerWidgetState extends State<ModalRegisterSellerWidget> {
   late ModalRegisterSellerModel _model;
   bool _showPwd = false;
   bool _busy = false;
+  bool _sellerAdmin = false;
   String _pwd = '';
 
   @override
@@ -151,6 +152,10 @@ class _ModalRegisterSellerWidgetState
           ),
           'phone': _model.tFPhoneTextController!.text,
           'profile_type': ProfileType.Vendedor.name,
+          'access_level':
+              _sellerAdmin && AccessControl.current == PanelRole.adminMaster
+                  ? 'vendedor_admin'
+                  : null,
           'cpf': _model.tFCpfTextController!.text,
           'status': UserStatus.approved.name,
           'lastname': _model.tFLastNameTextController!.text,
@@ -192,7 +197,8 @@ class _ModalRegisterSellerWidgetState
       showWriteError(
         context,
         mensagemDeErro(e,
-            fallback: 'Não foi possível cadastrar o vendedor. Tente novamente.'),
+            fallback:
+                'Não foi possível cadastrar o vendedor. Tente novamente.'),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -255,6 +261,22 @@ class _ModalRegisterSellerWidgetState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (AccessControl.current == PanelRole.adminMaster) ...[
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Vendedor Admin'),
+                subtitle: const Text(
+                  'Permite cadastrar, editar e excluir aeronaves, além de '
+                  'gerenciar o funil e os contratos. Desativado mantém '
+                  'o acesso de vendedor comum.',
+                ),
+                value: _sellerAdmin,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _sellerAdmin = value),
+              ),
+              const SizedBox(height: 16),
+            ],
             _UserSection(
                 icon: Icons.person_outline_rounded, text: 'Dados pessoais'),
             const SizedBox(height: 12),
@@ -298,8 +320,7 @@ class _ModalRegisterSellerWidgetState
                   _model.tFCpfTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 22),
-            _UserSection(
-                icon: Icons.contact_mail_outlined, text: 'Contato'),
+            _UserSection(icon: Icons.contact_mail_outlined, text: 'Contato'),
             const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,8 +507,7 @@ class _EyeState extends State<_Eye> {
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
             size: 15,
-            color:
-                _hover ? const Color(0xFFC2D51C) : const Color(0xCCFFFFFF),
+            color: _hover ? const Color(0xFFC2D51C) : const Color(0xCCFFFFFF),
           ),
         ),
       ),

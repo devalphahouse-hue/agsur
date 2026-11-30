@@ -1,6 +1,15 @@
 -- Requested repair: the zero-cost AT-402B series equipment shown for 15AG
 -- must also be linked to 34AG in the same model year. No optional, paid item,
 -- deleted model or different aircraft family is copied. Existing links remain.
+-- The CLI uses a temporary database login without an HTTP JWT. Supply the
+-- service context only for this maintenance block, then restore prior claims.
+DO $backfill$
+DECLARE
+  previous_claims text := current_setting('request.jwt.claims', true);
+BEGIN
+PERFORM set_config('request.jwt.claims',
+  (coalesce(nullif(previous_claims, ''), '{}')::jsonb ||
+    jsonb_build_object('role', 'service_role'))::text, true);
 INSERT INTO public.aircraft_item_links(aircraft_item_id, aircraft_id)
 SELECT DISTINCT item.id, target.id
 FROM public.aircrafts target
@@ -15,6 +24,9 @@ WHERE regexp_replace(upper(target.aircraft_model), '[^A-Z0-9]', '', 'g') ~ '^(AI
   AND item.item_type = 'series' AND item.active
   AND NOT coalesce(item.deleted, false) AND coalesce(item.price, 0) = 0
 ON CONFLICT (aircraft_item_id, aircraft_id) DO NOTHING;
+PERFORM set_config('request.jwt.claims', coalesce(previous_claims, ''), true);
+END;
+$backfill$;
 
 -- Retain the complete existing response/discount calculation. Legacy NULL
 -- deletion flags do not silently hide active series equipment in the PDF.

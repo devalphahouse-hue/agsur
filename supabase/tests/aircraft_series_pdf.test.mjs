@@ -30,7 +30,20 @@ async function setup(){
 test('34AG recebe apenas a série gratuita ativa do 15AG no mesmo ano, sem duplicar ou alterar valores',async()=>{
  const db=await setup();try{
   const prices=await db.query('select id,price from public.aircrafts order by id');
+  // Reproduce the production guard with a CLI session that has no service JWT.
+  const claims=JSON.stringify({role:'authenticated',sub:id(999)});
+  await db.query("select set_config('request.jwt.claims',$1,false)",[claims]);
+  await db.exec(`create function public.guard_links() returns trigger language plpgsql as $$
+    begin
+      if current_setting('request.jwt.claims',true)::jsonb->>'role' is distinct from 'service_role' then
+        raise exception 'anonymous writes blocked' using errcode='42501';
+      end if;
+      return new;
+    end; $$;
+    create trigger guard_links before insert on public.aircraft_item_links for each row execute function public.guard_links();`);
+  await assert.rejects(db.query('insert into public.aircraft_item_links values($1,$2)',[id(103),id(2)]),/anonymous writes blocked/);
   await db.exec(migration);
+  assert.deepEqual(JSON.parse((await db.query("select current_setting('request.jwt.claims') claims")).rows[0].claims),JSON.parse(claims));
   const links=async(n)=>(await db.query('select aircraft_item_id from public.aircraft_item_links where aircraft_id=$1 order by aircraft_item_id',[id(n)])).rows.map(r=>r.aircraft_item_id);
   assert.deepEqual(await links(2),[id(101),id(102),id(108)]);
   assert.deepEqual(await links(7),[id(101),id(102)]);

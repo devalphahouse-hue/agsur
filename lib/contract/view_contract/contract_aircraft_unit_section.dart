@@ -361,7 +361,7 @@ Future<ContractPdfUnit?> loadContractPdfUnit(String proposalId,
         .eq('aircraft_id', u.aircraftId)
         .eq('item_type', 'series')
         .eq('active', true)
-        .eq('deleted', false)
+        .or('deleted.is.null,deleted.eq.false')
         .order('item_name'),
   );
   return ContractPdfUnit(

@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - "supabase/migrations/**"
-      - "supabase/tests/sales_flow.test.mjs"
+      - "supabase/tests/**"
+      - "supabase/functions/**"
       - "supabase/config.toml"
       - ".github/workflows/supabase-db-check.yml"
   push:
@@ -19,7 +20,11 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --prefix "$RUNNER_TEMP/sales-tests" @electric-sql/pglite@0.5.9
-      - run: PGLITE_MODULE="$RUNNER_TEMP/sales-tests/node_modules/@electric-sql/pglite/dist/index.js" node --test supabase/tests/sales_flow.test.mjs
+      - run: PGLITE_MODULE="$RUNNER_TEMP/sales-tests/node_modules/@electric-sql/pglite/dist/index.js" node --test supabase/tests/aircraft_series_pdf.test.mjs supabase/tests/sales_flow.test.mjs supabase/tests/sprint3.test.mjs supabase/tests/places.test.mjs supabase/tests/finance_events.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.9.6'
+      - run: deno check supabase/functions/places-search/index.ts supabase/functions/finance-payment-events/index.ts
   db-diff:
     runs-on: ubuntu-latest
     steps:

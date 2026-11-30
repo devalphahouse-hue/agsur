@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 
+import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
@@ -284,10 +285,22 @@ Future<void> generateProposalPdf(
   GetFinancialProposalStruct asGetFinancialProposal,
   String sellerName,
 ) async {
+  await abrirPdfGerado(await buildProposalPdf(asGetProposalDetails,
+      asGetFinancialProposal, sellerName), 'Proposta_Agsur.pdf');
+}
+
+/// Builds the same invoice without opening a platform print dialog. Keeping
+/// rendering separate allows regression tests to inspect the actual PDF bytes.
+Future<Uint8List> buildProposalPdf(
+  GetProposalDetailsStruct asGetProposalDetails,
+  GetFinancialProposalStruct asGetFinancialProposal,
+  String sellerName, {
+  pw.ImageProvider? logoOverride,
+}) async {
   final pdf = pw.Document();
 
   // Load logo
-  final logoImage = await safeNetworkImage(
+  final logoImage = logoOverride ?? await safeNetworkImage(
     'https://bkzybtmxxzpxtztesdye.supabase.co/storage/v1/object/public/AGSur//agsur_brasil_logo.jpg',
   );
 
@@ -934,5 +947,5 @@ Future<void> generateProposalPdf(
     ),
   );
 
-  await abrirPdfGerado(await pdf.save(), 'Proposta_Agsur.pdf');
+  return pdf.save();
 }

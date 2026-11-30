@@ -1,4 +1,6 @@
 import 'dart:async';
+import '/pages/finance/finance_widget.dart';
+import '/pages/prospecting/prospecting_widget.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -185,6 +187,8 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           path: ProfileEditWidget.routePath,
           builder: (context, params) => ProfileEditWidget(),
         ),
+        FFRoute(name: FinanceWidget.routeName, path: FinanceWidget.routePath, builder: (context, params) => const FinanceWidget()),
+        FFRoute(name: ProspectingWidget.routeName, path: ProspectingWidget.routePath, builder: (context, params) => const ProspectingWidget()),
         FFRoute(
           name: ServicesOfferingWidget.routeName,
           path: ServicesOfferingWidget.routePath,

@@ -58,6 +58,7 @@ class AccessControl {
   };
   static const _solicitacoes = {'ProfileAnalysis'};
   static const _funil = {
+    'Prospecting',
     'ReminderHistory',
     'Leads',
     'ViewEditLead',
@@ -128,6 +129,7 @@ class AccessControl {
   }
 
   static final Set<String> _all = {
+    'Finance',
     ..._common,
     ..._solicitacoes,
     ..._funil,

@@ -40,6 +40,8 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
   // ── Modo edição ──────────────────────────────────────────────────
   bool get _isEdit => widget.aircraftId != null;
   bool _loadingForEdit = false;
+  bool _editReady = false;
+  final Map<_PdfSlot, String> _originalManualUrls = {};
   // Ids dos manuais existentes (para UPDATE em vez de INSERT na edição).
   String? _oemManualId;
   String? _vooManualId;
@@ -74,7 +76,10 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
 
   /// Carrega o modelo e seus manuais e pré-preenche o formulário (edição).
   Future<void> _loadForEdit(String id) async {
-    safeSetState(() => _loadingForEdit = true);
+    safeSetState(() {
+      _loadingForEdit = true;
+      _editReady = false;
+    });
     try {
       final rows = await AircraftsTable().queryRows(
         queryFn: (q) => q.eqOrNull('id', id),
@@ -101,24 +106,33 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
       _model.uploadedFileUrl_uploadAircraft = row.aircraftPhotoUrl;
 
       final manuals = await AircraftManualsTable().queryRows(
-        queryFn: (q) => q.eqOrNull('aircraft_id', id).eqOrNull('deleted', false),
+        queryFn: (q) =>
+            q.eqOrNull('aircraft_id', id).eqOrNull('deleted', false),
       );
       for (final m in manuals) {
-        switch (m.type) {
-          case 'Manual do proprietário':
+        final type = m.data['type'];
+        if (type is! String) continue;
+        final rawUrl = m.data['documention_url'];
+        final url = rawUrl is String ? rawUrl : '';
+        switch (type.trim().toLowerCase()) {
+          case 'manual do proprietário':
             _oemManualId = m.id;
-            _model.uploadedFileUrl_uploadOEM = m.documentionUrl;
+            _model.uploadedFileUrl_uploadOEM = url;
+            _originalManualUrls[_PdfSlot.oem] = url;
             break;
-          case 'Manual de voo':
+          case 'manual de voo':
             _vooManualId = m.id;
-            _model.uploadedFileUrl_uploadManualVoo = m.documentionUrl;
+            _model.uploadedFileUrl_uploadManualVoo = url;
+            _originalManualUrls[_PdfSlot.afm] = url;
             break;
-          case 'Manual de peças':
+          case 'manual de peças':
             _pecasManualId = m.id;
-            _model.uploadedFileUrl_uploadManualPeca = m.documentionUrl;
+            _model.uploadedFileUrl_uploadManualPeca = url;
+            _originalManualUrls[_PdfSlot.ipc] = url;
             break;
         }
       }
+      _editReady = true;
     } catch (e) {
       _snack('Erro ao carregar a aeronave: $e', error: true);
     } finally {
@@ -128,6 +142,7 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
 
   @override
   void dispose() {
+    EasyDebounce.cancel('_model.tFPriceTextController');
     _model.dispose();
     super.dispose();
   }
@@ -147,7 +162,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
       final mimes = selected.map((m) => mime(m.storagePath)).toList();
       debugPrint('[pickPhoto] mimes=$mimes (allowed=$allowedFormats)');
       if (!mimes.every((m) => allowedFormats.contains(m))) {
-        _snack('Formato não suportado: ${mimes.join(", ")} — use PNG, JPG ou GIF.', error: true);
+        _snack(
+            'Formato não suportado: ${mimes.join(", ")} — use PNG, JPG ou GIF.',
+            error: true);
         return;
       }
       safeSetState(() => _model.isDataUploading_uploadAircraft = true);
@@ -161,7 +178,8 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                 originalFilename: m.originalFilename,
               ))
           .toList();
-      debugPrint('[pickPhoto] upload start, bytes=${selected.first.bytes.length}');
+      debugPrint(
+          '[pickPhoto] upload start, bytes=${selected.first.bytes.length}');
       final urls = await uploadSupabaseStorageFiles(
         bucketName: 'AGSur',
         selectedFiles: selected,
@@ -231,7 +249,7 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
       _setSlotUploaded(
         slot,
         FFUploadedFile(bytes: Uint8List.fromList([]), originalFilename: ''),
-        '',
+        _originalManualUrls[slot] ?? '',
       );
       _setSlotUploading(slot, false);
     });
@@ -278,8 +296,8 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
         elevation: 0,
         insetPadding: EdgeInsets.zero,
         backgroundColor: Colors.transparent,
-        alignment: AlignmentDirectional.center
-            .resolve(Directionality.of(context)),
+        alignment:
+            AlignmentDirectional.center.resolve(Directionality.of(context)),
         child: GestureDetector(
           onTap: () {
             FocusScope.of(dialogContext).unfocus();
@@ -298,7 +316,8 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
         content: Text(
           msg,
           style: TextStyle(
-            color: error ? Colors.white : FlutterFlowTheme.of(context).primaryText,
+            color:
+                error ? Colors.white : FlutterFlowTheme.of(context).primaryText,
           ),
         ),
         duration: const Duration(milliseconds: 3500),
@@ -314,7 +333,13 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
   }
 
   Future<void> _submit() async {
-    if (_submitting) return;
+    if (_submitting || _loadingForEdit) return;
+    if (_isEdit && !_editReady) {
+      _snack(
+          'Não foi possível carregar os dados. Reabra a aeronave antes de salvar.',
+          error: true);
+      return;
+    }
 
     final formOk = _model.formKey.currentState?.validate() ?? false;
     if (!formOk) {
@@ -325,15 +350,15 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
       await _showMissingDialog(WarmingAirCraftPhotoWidget());
       return;
     }
-    if (_model.uploadedFileUrl_uploadOEM.isEmpty) {
+    if (!_isEdit && _model.uploadedFileUrl_uploadOEM.isEmpty) {
       await _showMissingDialog(WarmingMProprietarioWidget());
       return;
     }
-    if (_model.uploadedFileUrl_uploadManualVoo.isEmpty) {
+    if (!_isEdit && _model.uploadedFileUrl_uploadManualVoo.isEmpty) {
       await _showMissingDialog(WarmingMVooWidget());
       return;
     }
-    if (_model.uploadedFileUrl_uploadManualPeca.isEmpty) {
+    if (!_isEdit && _model.uploadedFileUrl_uploadManualPeca.isEmpty) {
       await _showMissingDialog(WarmingMPecasWidget());
       return;
     }
@@ -379,7 +404,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
         context.pushNamed(RegistedAircraftWidget.routeName);
       }
     } catch (e) {
-      _snack('Erro ao ${_isEdit ? 'atualizar' : 'cadastrar'}: $e', error: true);
+      _snack(
+          'Erro ao ${_isEdit ? 'atualizar' : 'cadastrar'}: ${e is PostgrestException ? e.message : e}',
+          error: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -398,28 +425,43 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
     _model.createManualVoo = await AircraftManualsTable().insert(_manualData(
         aircraftId, _model.uploadedFileUrl_uploadManualVoo, 'Manual de voo'));
     _model.createManualPecas = await AircraftManualsTable().insert(_manualData(
-        aircraftId, _model.uploadedFileUrl_uploadManualPeca, 'Manual de peças'));
+        aircraftId,
+        _model.uploadedFileUrl_uploadManualPeca,
+        'Manual de peças'));
   }
 
   Future<void> _saveEdit(String id, Map<String, dynamic> data) async {
     // created_by permanece inalterado na edição.
-    await AircraftsTable().update(
+    final saved = await AircraftsTable().update(
       data: data,
       matchingRows: (rows) => rows.eqOrNull('id', id),
+      returnRows: true,
     );
+    if (saved.isEmpty) {
+      throw const PostgrestException(
+          message:
+              'A aeronave não foi atualizada. Verifique se você tem permissão para editar o catálogo.',
+          code: '42501');
+    }
 
-    await _upsertManual(
-        id, _oemManualId, _model.uploadedFileUrl_uploadOEM,
-        'Manual do proprietário');
-    await _upsertManual(
-        id, _vooManualId, _model.uploadedFileUrl_uploadManualVoo,
-        'Manual de voo');
-    await _upsertManual(
-        id, _pecasManualId, _model.uploadedFileUrl_uploadManualPeca,
-        'Manual de peças');
+    _oemManualId = await _upsertManual(
+        id,
+        _oemManualId,
+        _model.uploadedFileUrl_uploadOEM,
+        'Manual do proprietário',
+        _PdfSlot.oem);
+    _vooManualId = await _upsertManual(id, _vooManualId,
+        _model.uploadedFileUrl_uploadManualVoo, 'Manual de voo', _PdfSlot.afm);
+    _pecasManualId = await _upsertManual(
+        id,
+        _pecasManualId,
+        _model.uploadedFileUrl_uploadManualPeca,
+        'Manual de peças',
+        _PdfSlot.ipc);
   }
 
-  Map<String, dynamic> _manualData(String? aircraftId, String url, String type) {
+  Map<String, dynamic> _manualData(
+      String? aircraftId, String url, String type) {
     return {
       'aircraft_id': aircraftId,
       'documention_name': valueOrDefault<String>(
@@ -432,10 +474,11 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
   }
 
   /// Atualiza o manual existente (se houver id) ou insere um novo.
-  Future<void> _upsertManual(
-      String aircraftId, String? manualId, String url, String type) async {
+  Future<String?> _upsertManual(String aircraftId, String? manualId, String url,
+      String type, _PdfSlot slot) async {
+    if (url.trim().isEmpty || url == _originalManualUrls[slot]) return manualId;
     if (manualId != null) {
-      await AircraftManualsTable().update(
+      final saved = await AircraftManualsTable().update(
         data: {
           'documention_name': valueOrDefault<String>(
             functions.fileNamePath(url),
@@ -443,11 +486,21 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
           ),
           'documention_url': url,
         },
-        matchingRows: (rows) => rows.eqOrNull('id', manualId),
+        matchingRows: (rows) =>
+            rows.eqOrNull('id', manualId).eq('aircraft_id', aircraftId),
+        returnRows: true,
       );
+      if (saved.isEmpty)
+        throw const PostgrestException(
+            message: 'O manual não foi atualizado. Confira suas permissões.',
+            code: '42501');
     } else {
-      await AircraftManualsTable().insert(_manualData(aircraftId, url, type));
+      manualId = (await AircraftManualsTable()
+              .insert(_manualData(aircraftId, url, type)))
+          .id;
     }
+    _originalManualUrls[slot] = url;
+    return manualId;
   }
 
   // ───────────────────────── build ─────────────────────────
@@ -502,8 +555,8 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                     placeholder: '\$ 0.00',
                     icon: Icons.attach_money_rounded,
                     required: true,
-                    keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) => EasyDebounce.debounce(
                       '_model.tFPriceTextController',
                       const Duration(milliseconds: 500),
@@ -519,15 +572,14 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             _model.tFPriceTextController?.selection =
                                 TextSelection.collapsed(
-                              offset: _model
-                                  .tFPriceTextController!.text.length,
+                              offset: _model.tFPriceTextController!.text.length,
                             );
                           });
                         });
                       },
                     ),
-                    validator: (v) => _model.tFPriceTextControllerValidator
-                        ?.call(context, v),
+                    validator: (v) =>
+                        _model.tFPriceTextControllerValidator?.call(context, v),
                   ),
                 ],
               ),
@@ -573,8 +625,7 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                     controller: _model.tFDescriptionTextController,
                     focusNode: _model.tFDescriptionFocusNode,
                     label: 'Descrição',
-                    placeholder:
-                        'Características, equipamentos, observações…',
+                    placeholder: 'Características, equipamentos, observações…',
                     icon: Icons.notes_rounded,
                     maxLines: 5,
                     validator: (v) => _model
@@ -588,8 +639,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
             _SectionCard(
               icon: Icons.menu_book_outlined,
               title: 'Manuais (PDF)',
-              subtitle:
-                  'OEM, AFM e IPC são obrigatórios para concluir o cadastro.',
+              subtitle: _isEdit
+                  ? 'Você pode atualizar o preço sem reenviar manuais. Arquivos existentes são preservados.'
+                  : 'OEM, AFM e IPC são obrigatórios para concluir o cadastro.',
               child: Column(
                 children: [
                   _ManualUploadTile(
@@ -599,6 +651,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                     icon: Icons.workspace_premium_outlined,
                     onPick: () => _pickPdfSlot(_PdfSlot.oem),
                     onClear: () => _clearPdfSlot(_PdfSlot.oem),
+                    allowClear: !_isEdit ||
+                        _model.uploadedFileUrl_uploadOEM !=
+                            (_originalManualUrls[_PdfSlot.oem] ?? ''),
                   ),
                   const SizedBox(height: 12),
                   _ManualUploadTile(
@@ -608,6 +663,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                     icon: Icons.flight_takeoff_outlined,
                     onPick: () => _pickPdfSlot(_PdfSlot.afm),
                     onClear: () => _clearPdfSlot(_PdfSlot.afm),
+                    allowClear: !_isEdit ||
+                        _model.uploadedFileUrl_uploadManualVoo !=
+                            (_originalManualUrls[_PdfSlot.afm] ?? ''),
                   ),
                   const SizedBox(height: 12),
                   _ManualUploadTile(
@@ -617,6 +675,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                     icon: Icons.precision_manufacturing_outlined,
                     onPick: () => _pickPdfSlot(_PdfSlot.ipc),
                     onClear: () => _clearPdfSlot(_PdfSlot.ipc),
+                    allowClear: !_isEdit ||
+                        _model.uploadedFileUrl_uploadManualPeca !=
+                            (_originalManualUrls[_PdfSlot.ipc] ?? ''),
                   ),
                 ],
               ),
@@ -639,7 +700,9 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
                       : (_submitting ? 'Cadastrando…' : 'Cadastrar modelo'),
                   icon: Icons.check_circle_outline_rounded,
                   busy: _submitting,
-                  onPressed: _loadingForEdit ? null : _submit,
+                  onPressed: _loadingForEdit || (_isEdit && !_editReady)
+                      ? null
+                      : _submit,
                 ),
               ],
             ).appStagger(4),
@@ -984,6 +1047,7 @@ class _ManualUploadTile extends StatefulWidget {
     required this.icon,
     required this.onPick,
     required this.onClear,
+    this.allowClear = true,
   });
 
   final String label;
@@ -992,6 +1056,7 @@ class _ManualUploadTile extends StatefulWidget {
   final IconData icon;
   final Future<void> Function() onPick;
   final VoidCallback onClear;
+  final bool allowClear;
 
   @override
   State<_ManualUploadTile> createState() => _ManualUploadTileState();
@@ -1150,25 +1215,26 @@ class _ManualUploadTileState extends State<_ManualUploadTile> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: widget.onClear,
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: const Color(0x22FF5963),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: Color(0xFFFF7B82),
+                if (widget.allowClear)
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: widget.onClear,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: const Color(0x22FF5963),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: Color(0xFFFF7B82),
+                        ),
                       ),
                     ),
                   ),
-                ),
               ] else
                 const Icon(
                   Icons.upload_rounded,

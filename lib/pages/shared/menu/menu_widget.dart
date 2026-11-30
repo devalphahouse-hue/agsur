@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '/pages/finance/finance_widget.dart';
+import '/pages/prospecting/prospecting_widget.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -134,6 +136,12 @@ class _MenuWidgetState extends State<MenuWidget> {
                 children: [
                   _MenuHeader(user: user),
             const SizedBox(height: 18),
+            if (can(FinanceWidget.routeName)) ...[
+              const _MenuSectionLabel(label: 'Financeiro'),
+              _MenuItem(icon: Icons.account_balance_wallet_outlined, label: 'Contas e fluxo de caixa', active: _isActive(FinanceWidget.routePath), onTap: () => context.pushNamed(FinanceWidget.routeName)),
+            ],
+            if (can(ProspectingWidget.routeName))
+              _MenuItem(icon: Icons.travel_explore, label: 'Prospecção de empresas', active: _isActive(ProspectingWidget.routePath), onTap: () => context.pushNamed(ProspectingWidget.routeName)),
             const _MenuSectionLabel(label: 'Geral'),
             _MenuItem(
               icon: Icons.dashboard_rounded,

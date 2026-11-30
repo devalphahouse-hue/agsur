@@ -26,3 +26,8 @@ jobs:
       # CI quebra apenas em ERROR (regressão real).
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pdfplumber==0.11.9
+      - run: python test/verify_proposal_pdf.py

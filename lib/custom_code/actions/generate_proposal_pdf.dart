@@ -681,7 +681,7 @@ Future<Uint8List> buildProposalPdf(
                       _tableRow('PREÇO NA FATURA', formatCurrency(fullPrice), boldLabel: false, padding: _densePad),
                       _tableRow('ENTRADA TOTAL ${(percentualEntrada * 100).toStringAsFixed(2)}%', formatCurrency(depositoTotal), boldLabel: false, padding: _densePad),
                       _tableRow('SUBTORAL', formatCurrency(subtotal), boldLabel: false, padding: _densePad),
-                      _tableRow('TAXA PREMIUL (ESTIMATIVA)', '${(taxaPremium * 100).toStringAsFixed(2)}%', boldLabel: false, padding: _densePad),
+                      _tableRow('TAXA PREMIUM (ESTIMATIVA)', '${(taxaPremium * 100).toStringAsFixed(2)}%', boldLabel: false, padding: _densePad),
                       _tableRow('PREMIUM', formatCurrency(premium), boldLabel: false, padding: _densePad),
                       _tableRow('CREDITO TOTAL', formatCurrency(creditoTotal), boldLabel: false, padding: _densePad),
                     ]),

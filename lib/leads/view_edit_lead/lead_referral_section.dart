@@ -79,7 +79,8 @@ class _LeadReferralSectionState extends State<LeadReferralSection> {
         _applyPhone(lead?.referralPhone ?? '');
         _emailCtrl.text = lead?.referralEmail ?? '';
         final v = lead?.referralAgreedValue;
-        _valueCtrl.text = v == null ? '' : v.toStringAsFixed(2).replaceAll('.', ',');
+        _valueCtrl.text =
+            v == null ? '' : v.toStringAsFixed(2).replaceAll('.', ',');
         _loading = false;
       });
     } catch (e, st) {
@@ -95,8 +96,7 @@ class _LeadReferralSectionState extends State<LeadReferralSection> {
   void _applyPhone(String raw) {
     final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
     _phoneCtrl.text = _phoneMask.maskText(digits);
-    _phoneMask.updateMask(
-        newValue: TextEditingValue(text: _phoneCtrl.text));
+    _phoneMask.updateMask(newValue: TextEditingValue(text: _phoneCtrl.text));
   }
 
   /// `null` quando vazio ou ilegível — nunca 0, para não confundir "não
@@ -179,14 +179,15 @@ class _LeadReferralSectionState extends State<LeadReferralSection> {
               Icon(Icons.campaign_outlined,
                   size: 18, color: const Color(0xFFC2D51C)),
               const SizedBox(width: 8),
-              Text(
+              Expanded(
+                  child: Text(
                 'Indicação de venda',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: Colors.white.withValues(alpha: 0.92),
                 ),
-              ),
+              )),
             ],
           ),
           const SizedBox(height: 4),
@@ -220,8 +221,8 @@ class _LeadReferralSectionState extends State<LeadReferralSection> {
                               _erroNome = null;
                             })
                         : null,
-                    side: const BorderSide(
-                        color: Color(0x66FFFFFF), width: 1.4),
+                    side:
+                        const BorderSide(color: Color(0x66FFFFFF), width: 1.4),
                     activeColor: const Color(0xFFC2D51C),
                     checkColor: const Color(0xFF313131),
                     visualDensity: VisualDensity.compact,
@@ -259,8 +260,8 @@ class _LeadReferralSectionState extends State<LeadReferralSection> {
                 padding: const EdgeInsets.only(top: 6, left: 2),
                 child: Text(
                   _erroNome!,
-                  style: const TextStyle(
-                      fontSize: 12, color: Color(0xFFE57373)),
+                  style:
+                      const TextStyle(fontSize: 12, color: Color(0xFFE57373)),
                 ),
               ),
             const SizedBox(height: 12),
@@ -297,7 +298,8 @@ class _LeadReferralSectionState extends State<LeadReferralSection> {
               placeholder: '0,00',
               icon: Icons.attach_money_rounded,
               enabled: widget.canEdit,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
             ),
           ],
           if (widget.canEdit) ...[

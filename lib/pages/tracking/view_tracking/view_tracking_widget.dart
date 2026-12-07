@@ -204,10 +204,8 @@ class _ViewTrackingWidgetState extends State<ViewTrackingWidget> {
                               ? 2
                               : 1;
                       const spacing = 16.0;
-                      // Grade manual em linhas de ALTURA IGUAL: dentro de cada
-                      // linha os cards esticam para a altura do mais alto
-                      // (IntrinsicHeight + stretch), pra não sobrar espaço vazio
-                      // embaixo do card mais curto.
+                      // Cada card cresce conforme o conteúdo. Evita cálculos
+                      // intrínsecos sobre formulários com LayoutBuilder.
                       Widget cell(int index) {
                         if (index >= visible.length) {
                           return const SizedBox.shrink();
@@ -226,26 +224,14 @@ class _ViewTrackingWidgetState extends State<ViewTrackingWidget> {
                         ).appStagger(index);
                       }
 
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      final cardWidth =
+                          (c.maxWidth - spacing * (crossAxis - 1)) / crossAxis;
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
                         children: [
-                          for (var row = 0;
-                              row < visible.length;
-                              row += crossAxis) ...[
-                            if (row > 0) const SizedBox(height: spacing),
-                            IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (var col = 0; col < crossAxis; col++) ...[
-                                    if (col > 0)
-                                      const SizedBox(width: spacing),
-                                    Expanded(child: cell(row + col)),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
+                          for (var i = 0; i < visible.length; i++)
+                            SizedBox(width: cardWidth, child: cell(i)),
                         ],
                       );
                     },
@@ -929,10 +915,8 @@ class _TrackingCard extends StatelessWidget {
           : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        // max + Spacer antes do rodapé: o conteúdo fica no topo e o botão
-        // encosta na base, então cards da mesma linha (altura igual) ficam
-        // alinhados sem sobra.
-        mainAxisSize: MainAxisSize.max,
+        // Altura natural para acomodar os dados também no celular.
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
@@ -1078,7 +1062,6 @@ class _TrackingCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          const Spacer(),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [

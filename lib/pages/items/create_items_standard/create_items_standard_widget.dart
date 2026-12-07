@@ -302,14 +302,14 @@ class _CreateItemsStandardWidgetState extends State<CreateItemsStandardWidget> {
                                             padding:
                                                 EdgeInsetsDirectional.fromSTEB(
                                                     12.0, 0.0, 12.0, 8.0),
-                                            child: Row(
+                                            child: ResponsiveRow(
                                               mainAxisSize: MainAxisSize.max,
                                               mainAxisAlignment:
                                                   MainAxisAlignment
                                                       .spaceBetween,
                                               children: [
                                                 Expanded(
-                                                  child: Row(
+                                                  child: ResponsiveRow(
                                                     mainAxisSize:
                                                         MainAxisSize.max,
                                                     mainAxisAlignment:
@@ -322,10 +322,10 @@ class _CreateItemsStandardWidgetState extends State<CreateItemsStandardWidget> {
                                                                 -1.0, 0.0),
                                                         child: Container(
                                                           width:
-                                                              MediaQuery.sizeOf(
+                                                              (context.isStacked ? double.infinity : MediaQuery.sizeOf(
                                                                           context)
                                                                       .width *
-                                                                  0.25,
+                                                                  0.25),
                                                           decoration:
                                                               BoxDecoration(),
                                                           child: RichText(
@@ -415,10 +415,10 @@ class _CreateItemsStandardWidgetState extends State<CreateItemsStandardWidget> {
                                                                 -1.0, 0.0),
                                                         child: Container(
                                                           width:
-                                                              MediaQuery.sizeOf(
+                                                              (context.isStacked ? double.infinity : MediaQuery.sizeOf(
                                                                           context)
                                                                       .width *
-                                                                  0.1,
+                                                                  0.1),
                                                           decoration:
                                                               BoxDecoration(),
                                                           child: RichText(

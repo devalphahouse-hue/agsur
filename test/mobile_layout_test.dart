@@ -1,3 +1,9 @@
+import 'package:a_g_sur_back_office/pages/items/create_items_standard/create_items_standard_widget.dart';
+import 'package:a_g_sur_back_office/pages/items/create_items_options/create_items_options_widget.dart';
+import 'package:a_g_sur_back_office/pages/tracking/view_tracking/view_tracking_widget.dart';
+import 'package:a_g_sur_back_office/leads/view_edit_lead/lead_referral_section.dart';
+import 'package:provider/provider.dart';
+import 'package:a_g_sur_back_office/app_state.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -27,8 +33,50 @@ void main() {
         url: 'https://mobile-test.invalid',
         anonKey: 'test',
         authOptions: const FlutterAuthClientOptions(autoRefreshToken: false),
-        httpClient: MockClient((request) async => http.Response('[]', 200,
-            request: request, headers: {'content-type': 'application/json'})));
+        httpClient: MockClient((request) async {
+          const id = '11111111-1111-4111-8111-111111111111';
+          final table = request.url.path.split('/').last;
+          final data = switch (table) {
+            'aircraft_items' => [
+                {
+                  'id': id,
+                  'item_name': 'Certificado de exportação da aeronave',
+                  'qty': 1,
+                  'price': 0.0,
+                  'category_id': id,
+                  'deleted': false
+                }
+              ],
+            'category' => [
+                {
+                  'id': id,
+                  'category_name': 'Equipamentos de série e opcionais',
+                  'item_type': 'series',
+                  'deleted': false
+                }
+              ],
+            'aircraft_item_links' => [
+                {'id': id, 'aircraft_item_id': id, 'aircraft_id': id}
+              ],
+            'aircrafts' => [
+                {
+                  'id': id,
+                  'aircraft_model': 'AT-402B-34AG',
+                  'aircraft_year': '2026',
+                  'price': 1340280.0,
+                  'deleted': false,
+                  'active': true
+                }
+              ],
+            _ => <Map<String, dynamic>>[],
+          };
+          return http.Response(jsonEncode(data), 200,
+              request: request,
+              headers: {
+                'content-type': 'application/json',
+                'content-range': data.isEmpty ? '*/0' : '0-0/1'
+              });
+        }));
     GoogleFonts.config.allowRuntimeFetching = false;
     final icons = File(
         '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts/MaterialIcons-Regular.otf');
@@ -342,6 +390,63 @@ void main() {
       await tester.drag(scroll, const Offset(0, -1800));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final optional in [false, true]) {
+    testWidgets(
+        'Lista preenchida de itens ${optional ? 'opcionais' : 'de série'} em 320 px',
+        (tester) async {
+      await mount(
+          tester,
+          ChangeNotifierProvider.value(
+              value: FFAppState(),
+              child: optional
+                  ? const CreateItemsOptionsWidget()
+                  : const CreateItemsStandardWidget()),
+          width: 320,
+          scale: 1.2);
+      expect(tester.takeException(), isNull);
+      expect(
+          find.textContaining('Certificado de exportação', findRichText: true),
+          findsWidgets);
+    });
+  }
+  testWidgets('Indicação de venda não corta o título com fonte ampliada',
+      (tester) async {
+    await mount(
+        tester,
+        const SingleChildScrollView(
+            child: LeadReferralSection(leadId: 'test', canEdit: false)),
+        width: 320,
+        scale: 1.4);
+    expect(tester.takeException(), isNull);
+  });
+  for (final width in [390.0, 1280.0]) {
+    testWidgets('Rastreamento preenchido com checklist cabe em $width px',
+        (tester) async {
+      await http.runWithClient(() async {
+        await mount(tester, const ViewTrackingWidget(userAircraftId: 'test'),
+            width: width);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Documentação da oficina'), findsOneWidget);
+      },
+          () => MockClient((r) async => http.Response(
+              jsonEncode({
+                'tracking': [
+                  {
+                    'id': 'track-test',
+                    'tracking_description': 'Documentação da oficina',
+                    'order': '16',
+                    'isCheck': false
+                  }
+                ],
+                'track_company': {'company_name': 'Agro Exemplo'},
+                'track_proposal': {'id_ref': '2026001'},
+              }),
+              200,
+              request: r,
+              headers: {'content-type': 'application/json'})));
     });
   }
 

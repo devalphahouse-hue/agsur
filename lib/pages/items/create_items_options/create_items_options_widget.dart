@@ -139,7 +139,7 @@ class _CreateItemsOptionsWidgetState extends State<CreateItemsOptionsWidget> {
                         ),
                         child: Padding(
                           padding: EdgeInsets.all(24.0),
-                          child: Row(
+                          child: ResponsiveRow(
                             mainAxisSize: MainAxisSize.max,
                             children: [
                               Expanded(
@@ -492,7 +492,7 @@ class _CreateItemsOptionsWidgetState extends State<CreateItemsOptionsWidget> {
                                                                   .spaceBetween,
                                                           children: [
                                                             Expanded(
-                                                              child: Row(
+                                                              child: ResponsiveRow(
                                                                 mainAxisSize:
                                                                     MainAxisSize
                                                                         .max,

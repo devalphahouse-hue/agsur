@@ -2111,7 +2111,6 @@ class _ViewEditPilotsWidgetState extends State<ViewEditPilotsWidget> {
                                                         listPilotCertificatesIndex];
                                                 return Container(
                                                   width: 100.0,
-                                                  height: 120.0,
                                                   decoration: BoxDecoration(
                                                     color: Color(0xFF313131),
                                                     borderRadius:
@@ -2126,7 +2125,7 @@ class _ViewEditPilotsWidgetState extends State<ViewEditPilotsWidget> {
                                                                 16.0,
                                                                 16.0,
                                                                 16.0),
-                                                    child: Row(
+                                                    child: ResponsiveRow(
                                                       mainAxisSize:
                                                           MainAxisSize.max,
                                                       mainAxisAlignment:
@@ -2134,7 +2133,7 @@ class _ViewEditPilotsWidgetState extends State<ViewEditPilotsWidget> {
                                                               .spaceBetween,
                                                       children: [
                                                         Expanded(
-                                                          child: Row(
+                                                          child: ResponsiveRow(
                                                             mainAxisSize:
                                                                 MainAxisSize
                                                                     .max,

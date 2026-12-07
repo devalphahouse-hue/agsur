@@ -124,7 +124,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                   ),
                 AppPageHeader(
                   eyebrow: 'Dashboard',
-                  title: 'Olá, ${_firstName(user?.fullname)} 👋',
+                  title: 'Olá, ${_firstName(user?.fullname)}',
                   description: isAdminMaster
                       ? 'Visão geral do funil de vendas, contratos em andamento e desempenho da operação.'
                       : 'Acompanhe seus indicadores e fluxos de trabalho.',

@@ -219,7 +219,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                             chips: [
                               HeroChip(
                                 icon: Icons.timeline_rounded,
-                                label: 'Lead → Proposta',
+                                label: 'Lead e proposta',
                               ),
                               HeroChip(
                                 icon: Icons.payments_outlined,
@@ -2825,7 +2825,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                           Expanded(
                                             child: Container(
                                               decoration: BoxDecoration(),
-                                              child: Row(
+                                              child: ResponsiveRow(
                                                 mainAxisSize: MainAxisSize.max,
                                                 children: [
                                                   RichText(
@@ -5081,7 +5081,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                                                       0.0,
                                                                       12.0,
                                                                       8.0),
-                                                          child: Row(
+                                                          child: ResponsiveRow(
                                                             mainAxisSize:
                                                                 MainAxisSize
                                                                     .max,
@@ -5090,7 +5090,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                                                     .spaceBetween,
                                                             children: [
                                                               Expanded(
-                                                                child: Row(
+                                                                child: ResponsiveRow(
                                                                   mainAxisSize:
                                                                       MainAxisSize
                                                                           .max,

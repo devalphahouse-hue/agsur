@@ -4993,7 +4993,7 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
                                                         padding: EdgeInsetsDirectional
                                                             .fromSTEB(12.0, 0.0,
                                                                 12.0, 8.0),
-                                                        child: Row(
+                                                        child: ResponsiveRow(
                                                           mainAxisSize:
                                                               MainAxisSize.max,
                                                           mainAxisAlignment:
@@ -5001,7 +5001,7 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
                                                                   .spaceBetween,
                                                           children: [
                                                             Expanded(
-                                                              child: Row(
+                                                              child: ResponsiveRow(
                                                                 mainAxisSize:
                                                                     MainAxisSize
                                                                         .max,

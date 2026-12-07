@@ -4014,7 +4014,7 @@ class _ViewContractWidgetState extends State<ViewContractWidget> {
                                                   itemsSeries[itemsSeriesIndex];
                                               return Container(
                                                 decoration: BoxDecoration(),
-                                                child: Row(
+                                                child: ResponsiveRow(
                                                   mainAxisSize:
                                                       MainAxisSize.max,
                                                   mainAxisAlignment:

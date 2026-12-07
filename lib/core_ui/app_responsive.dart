@@ -48,7 +48,7 @@ class ResponsiveRow extends StatelessWidget {
     this.mainAxisSize = MainAxisSize.max,
     this.mainAxisAlignment = MainAxisAlignment.start,
     this.crossAxisAlignment = CrossAxisAlignment.center,
-    this.stackCrossAxisAlignment = CrossAxisAlignment.start,
+    this.stackCrossAxisAlignment = CrossAxisAlignment.stretch,
   });
 
   final List<Widget> children;
@@ -63,39 +63,44 @@ class ResponsiveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stacked = MediaQuery.sizeOf(context).width < breakpoint;
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = constraints.hasBoundedWidth
+          ? constraints.maxWidth
+          : MediaQuery.sizeOf(context).width;
+      final stacked =
+          width < breakpoint * MediaQuery.textScalerOf(context).scale(1);
 
-    if (!stacked) {
-      return Row(
-        mainAxisSize: mainAxisSize,
-        mainAxisAlignment: mainAxisAlignment,
-        crossAxisAlignment: crossAxisAlignment,
-        children: children,
+      if (!stacked) {
+        return Row(
+          mainAxisSize: mainAxisSize,
+          mainAxisAlignment: mainAxisAlignment,
+          crossAxisAlignment: crossAxisAlignment,
+          children: children,
+        );
+      }
+
+      final items = <Widget>[];
+      for (final child in children) {
+        // Separadores horizontais de `.divide(SizedBox(width: …))` não fazem
+        // sentido na vertical — descarta.
+        if (child is Spacer) continue;
+        if (child is SizedBox && child.width != null && child.height == null) {
+          continue;
+        }
+        // Expanded/Flexible não podem ir direto numa Column dentro de scroll
+        // (altura ilimitada → erro). Desempacota para o filho real.
+        final unwrapped = child is Flexible ? child.child : child;
+        if (items.isNotEmpty) {
+          items.add(SizedBox(height: spacing));
+        }
+        items.add(unwrapped);
+      }
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: stackCrossAxisAlignment,
+        children: items,
       );
-    }
-
-    final items = <Widget>[];
-    for (final child in children) {
-      // Separadores horizontais de `.divide(SizedBox(width: …))` não fazem
-      // sentido na vertical — descarta.
-      if (child is SizedBox && child.width != null && child.height == null) {
-        continue;
-      }
-      // Expanded/Flexible não podem ir direto numa Column dentro de scroll
-      // (altura ilimitada → erro). Desempacota para o filho real.
-      final unwrapped = (child is Expanded || child is Flexible)
-          ? (child as dynamic).child as Widget
-          : child;
-      if (items.isNotEmpty) {
-        items.add(SizedBox(height: spacing));
-      }
-      items.add(unwrapped);
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: stackCrossAxisAlignment,
-      children: items,
-    );
+    });
   }
 }

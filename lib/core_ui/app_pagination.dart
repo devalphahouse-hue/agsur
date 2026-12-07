@@ -106,30 +106,32 @@ class AppPagination extends StatelessWidget {
       padding: const EdgeInsets.only(top: 10),
       child: AppCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: context.isStacked
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  resumo,
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    runSpacing: 10,
-                    children: [porPagina, navegacao],
-                  ),
-                ],
-              )
-            : Row(
-                children: [
-                  resumo,
-                  const Spacer(),
-                  porPagina,
-                  const SizedBox(width: 18),
-                  navegacao,
-                ],
-              ),
+        child: LayoutBuilder(builder: (context, constraints) {
+          return constraints.maxWidth < kStackBreakpoint
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    resumo,
+                    const SizedBox(height: 10),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 16,
+                      runSpacing: 10,
+                      children: [porPagina, navegacao],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    resumo,
+                    const Spacer(),
+                    porPagina,
+                    const SizedBox(width: 18),
+                    navegacao,
+                  ],
+                );
+        }),
       ),
     );
   }

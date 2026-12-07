@@ -73,24 +73,24 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton> {
             else if (widget.icon != null)
               Icon(widget.icon, size: 16, color: const Color(0xFF313131)),
             if (widget.busy || widget.icon != null) const SizedBox(width: 8),
-            Text(
+            Flexible(
+                child: Text(
               widget.label,
+              textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: const Color(0xFF313131),
                 letterSpacing: 0.2,
               ),
-            ),
+            )),
           ],
         ),
       ),
     );
 
     return MouseRegion(
-      cursor: disabled
-          ? SystemMouseCursors.basic
-          : SystemMouseCursors.click,
+      cursor: disabled ? SystemMouseCursors.basic : SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() {
         _hover = false;
@@ -131,9 +131,8 @@ class _AppSecondaryButtonState extends State<AppSecondaryButton> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = widget.danger
-        ? const Color(0xFFFF7B82)
-        : const Color(0xCCFFFFFF);
+    final accent =
+        widget.danger ? const Color(0xFFFF7B82) : const Color(0xCCFFFFFF);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -163,14 +162,16 @@ class _AppSecondaryButtonState extends State<AppSecondaryButton> {
                 Icon(widget.icon, size: 14, color: accent),
                 const SizedBox(width: 6),
               ],
-              Text(
+              Flexible(
+                  child: Text(
                 widget.label,
+                textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: accent,
                 ),
-              ),
+              )),
             ],
           ),
         ),

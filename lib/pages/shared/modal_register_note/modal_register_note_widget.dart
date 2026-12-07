@@ -215,7 +215,7 @@ class _ModalRegisterNoteWidgetState extends State<ModalRegisterNoteWidget> {
       description:
           'Registre um contato ou observação na linha do tempo deste cadastro. O registro é interno à equipe.',
       maxWidth: 540,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

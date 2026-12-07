@@ -72,7 +72,7 @@ class _AlertDialogWidgetState extends State<AlertDialogWidget> {
       description: widget.description,
       iconTone: tone,
       maxWidth: 460,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

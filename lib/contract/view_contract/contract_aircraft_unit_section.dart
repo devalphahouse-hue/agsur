@@ -168,7 +168,7 @@ class _ContractAircraftUnitSectionState
               'A aeronave volta para o estoque como Disponível e fica livre '
               'para outra proposta. A devolução fica no histórico do estoque.',
           maxWidth: 480,
-          footer: Row(
+          footer: ResponsiveRow(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               AppSecondaryButton(
@@ -237,7 +237,7 @@ class _ContractAircraftUnitSectionState
     final unit = _unit!;
     return AppCard(
       padding: const EdgeInsets.all(14),
-      child: Row(
+      child: ResponsiveRow(
         children: [
           const Icon(Icons.flight_takeoff_rounded,
               color: Color(0xFFC2D51C), size: 26),
@@ -251,8 +251,6 @@ class _ContractAircraftUnitSectionState
                   unit.aircraftModelName.isEmpty
                       ? 'Modelo não informado'
                       : unit.aircraftModelName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -306,7 +304,7 @@ class _ContractAircraftUnitSectionState
   }
 
   Widget _emptyCard() {
-    return Row(
+    return ResponsiveRow(
       children: [
         Expanded(
           child: Text(

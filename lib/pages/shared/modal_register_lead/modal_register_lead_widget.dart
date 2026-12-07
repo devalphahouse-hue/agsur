@@ -188,7 +188,7 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
       description:
           'Adicione um novo contato comercial. Os campos com * são obrigatórios.',
       maxWidth: 720,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -215,7 +215,7 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
               text: 'Dados pessoais',
             ),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -265,7 +265,7 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
               text: 'Empresa',
             ),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -289,8 +289,8 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
                     label: 'Cargo',
                     placeholder: 'Ex.: Diretor',
                     textInputAction: TextInputAction.next,
-                    validator: (v) => _model.tFCargoTextControllerValidator
-                        ?.call(context, v),
+                    validator: (v) =>
+                        _model.tFCargoTextControllerValidator?.call(context, v),
                   ),
                 ),
               ],
@@ -301,7 +301,7 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
               text: 'Contato',
             ),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -357,7 +357,7 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
                   _model.tFCepTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -394,112 +394,112 @@ class _ModalRegisterLeadWidgetState extends State<ModalRegisterLeadWidget> {
             // campo que o save devolveria como 42501 — mesma regra do e-mail
             // somente-leitura na tela da oficina.
             if (_canEditReferral) ...[
-            const SizedBox(height: 22),
-            const _SectionLabel(
-              icon: Icons.campaign_outlined,
-              text: 'Indicação de venda',
-            ),
-            const SizedBox(height: 4),
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => setState(() {
-                _model.isReferral = !_model.isReferral;
-                // Revalida na hora: desmarcar tem que apagar o vermelho do
-                // "Nome de quem indicou" que ficou obrigatório enquanto
-                // estava marcado.
-                _model.formKey.currentState?.validate();
-              }),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: _model.isReferral,
-                      onChanged: (v) => setState(() {
-                        _model.isReferral = v ?? false;
-                        _model.formKey.currentState?.validate();
-                      }),
-                      side: const BorderSide(
-                          color: Color(0x66FFFFFF), width: 1.4),
-                      activeColor: const Color(0xFFC2D51C),
-                      checkColor: const Color(0xFF313131),
-                      visualDensity: VisualDensity.compact,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Esta venda veio de indicação de terceiro',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: Colors.white.withValues(alpha: 0.86),
+              const SizedBox(height: 22),
+              const _SectionLabel(
+                icon: Icons.campaign_outlined,
+                text: 'Indicação de venda',
+              ),
+              const SizedBox(height: 4),
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => setState(() {
+                  _model.isReferral = !_model.isReferral;
+                  // Revalida na hora: desmarcar tem que apagar o vermelho do
+                  // "Nome de quem indicou" que ficou obrigatório enquanto
+                  // estava marcado.
+                  _model.formKey.currentState?.validate();
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _model.isReferral,
+                        onChanged: (v) => setState(() {
+                          _model.isReferral = v ?? false;
+                          _model.formKey.currentState?.validate();
+                        }),
+                        side: const BorderSide(
+                            color: Color(0x66FFFFFF), width: 1.4),
+                        activeColor: const Color(0xFFC2D51C),
+                        checkColor: const Color(0xFF313131),
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Esta venda veio de indicação de terceiro',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: Colors.white.withValues(alpha: 0.86),
+                          ),
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_model.isReferral) ...[
+                const SizedBox(height: 12),
+                AppFormField(
+                  controller: _model.tFReferralNameTextController,
+                  focusNode: _model.tFReferralNameFocusNode,
+                  label: 'Nome de quem indicou',
+                  placeholder: 'Ex.: João Pereira',
+                  icon: Icons.person_pin_circle_outlined,
+                  required: true,
+                  textInputAction: TextInputAction.next,
+                  validator: (v) => _model.tFReferralNameTextControllerValidator
+                      ?.call(context, v),
+                ),
+                const SizedBox(height: 14),
+                ResponsiveRow(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AppFormField(
+                        controller: _model.tFReferralPhoneTextController,
+                        focusNode: _model.tFReferralPhoneFocusNode,
+                        label: 'Telefone',
+                        placeholder: '(00) 9 0000.0000',
+                        icon: Icons.phone_iphone_rounded,
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [_model.tFReferralPhoneMask],
+                        textInputAction: TextInputAction.next,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AppFormField(
+                        controller: _model.tFReferralEmailTextController,
+                        focusNode: _model.tFReferralEmailFocusNode,
+                        label: 'E-mail',
+                        placeholder: 'nome@email.com',
+                        icon: Icons.alternate_email_rounded,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) => _model
+                            .tFReferralEmailTextControllerValidator
+                            ?.call(context, v),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ),
-            if (_model.isReferral) ...[
-              const SizedBox(height: 12),
-              AppFormField(
-                controller: _model.tFReferralNameTextController,
-                focusNode: _model.tFReferralNameFocusNode,
-                label: 'Nome de quem indicou',
-                placeholder: 'Ex.: João Pereira',
-                icon: Icons.person_pin_circle_outlined,
-                required: true,
-                textInputAction: TextInputAction.next,
-                validator: (v) => _model.tFReferralNameTextControllerValidator
-                    ?.call(context, v),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AppFormField(
-                      controller: _model.tFReferralPhoneTextController,
-                      focusNode: _model.tFReferralPhoneFocusNode,
-                      label: 'Telefone',
-                      placeholder: '(00) 9 0000.0000',
-                      icon: Icons.phone_iphone_rounded,
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: [_model.tFReferralPhoneMask],
-                      textInputAction: TextInputAction.next,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: AppFormField(
-                      controller: _model.tFReferralEmailTextController,
-                      focusNode: _model.tFReferralEmailFocusNode,
-                      label: 'E-mail',
-                      placeholder: 'nome@email.com',
-                      icon: Icons.alternate_email_rounded,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) => _model
-                          .tFReferralEmailTextControllerValidator
-                          ?.call(context, v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              AppFormField(
-                controller: _model.tFReferralValueTextController,
-                focusNode: _model.tFReferralValueFocusNode,
-                label: 'Valor acordado (US\$)',
-                placeholder: '0,00',
-                icon: Icons.attach_money_rounded,
-                helper:
-                    'Quanto foi combinado com quem indicou. A comissão do vendedor nesta venda passa a ser US\$ 4.500,00.',
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                textInputAction: TextInputAction.done,
-              ),
-            ],
+                const SizedBox(height: 14),
+                AppFormField(
+                  controller: _model.tFReferralValueTextController,
+                  focusNode: _model.tFReferralValueFocusNode,
+                  label: 'Valor acordado (US\$)',
+                  placeholder: '0,00',
+                  icon: Icons.attach_money_rounded,
+                  helper:
+                      'Quanto foi combinado com quem indicou. A comissão do vendedor nesta venda passa a ser US\$ 4.500,00.',
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.done,
+                ),
+              ],
             ],
           ],
         ),
@@ -528,7 +528,8 @@ class _SectionLabel extends StatelessWidget {
           child: Icon(icon, size: 14, color: const Color(0xFFC2D51C)),
         ),
         const SizedBox(width: 10),
-        Text(
+        Flexible(
+            child: Text(
           text,
           style: TextStyle(
             fontSize: 12.5,
@@ -536,7 +537,7 @@ class _SectionLabel extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.92),
             letterSpacing: 0.3,
           ),
-        ),
+        )),
         const SizedBox(width: 12),
         Expanded(
           child: Container(
@@ -548,4 +549,3 @@ class _SectionLabel extends StatelessWidget {
     );
   }
 }
-

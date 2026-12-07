@@ -943,7 +943,7 @@ class _CreateRatesWidgetState extends State<CreateRatesWidget> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12.0),
                         ),
-                        child: Row(
+                        child: ResponsiveRow(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [

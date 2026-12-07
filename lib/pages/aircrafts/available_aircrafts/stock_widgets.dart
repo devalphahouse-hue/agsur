@@ -8,7 +8,8 @@ import '/security/write_guard.dart';
 // `stockStatusTone` mora no seletor compartilhado (proposta e contrato também
 // pintam o selo); reexportado aqui para a tela de estoque não precisar saber
 // disso.
-export '/pages/shared/stock_unit_picker/stock_unit_picker.dart' show stockStatusTone;
+export '/pages/shared/stock_unit_picker/stock_unit_picker.dart'
+    show stockStatusTone;
 
 // Peças compartilhadas pelos modais do estoque (entrada, saída/reentrada,
 // histórico). Widgets próprios, fora do código gerado pelo FlutterFlow.
@@ -45,7 +46,9 @@ Future<DateTime?> pickStockDate(BuildContext context, DateTime? initial) async {
       child: child!,
     ),
   );
-  return picked == null ? null : DateTime(picked.year, picked.month, picked.day);
+  return picked == null
+      ? null
+      : DateTime(picked.year, picked.month, picked.day);
 }
 
 /// Campo de data no visual do `AppFormField` (clicável, abre o picker).
@@ -131,13 +134,16 @@ class _StockDateFieldState extends State<StockDateField> {
                         : const Color(0x99FFFFFF),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    selected ? formatStockDate(widget.date) : 'Selecionar data...',
+                  Expanded(
+                      child: Text(
+                    selected
+                        ? formatStockDate(widget.date)
+                        : 'Selecionar data...',
                     style: GoogleFonts.roboto(
                       fontSize: 13.5,
                       color: selected ? Colors.white : const Color(0x66FFFFFF),
                     ),
-                  ),
+                  )),
                 ],
               ),
             ),

@@ -114,7 +114,7 @@ class _StockUnitHistoryDialogState extends State<StockUnitHistoryDialog> {
       title: 'Histórico da aeronave',
       description: '${u.aircraftModelName} · S/N ${u.serialNumber}',
       maxWidth: 620,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

@@ -153,7 +153,7 @@ class _CreateCategoryWidgetState extends State<CreateCategoryWidget> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          ResponsiveRow(
             children: [
               Expanded(
                 child: Text(
@@ -249,8 +249,8 @@ class _TypeToggle extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _seg('series', 'Itens de série'),
-          _seg('optional', 'Opcionais'),
+          Flexible(child: _seg('series', 'Itens de série')),
+          Flexible(child: _seg('optional', 'Opcionais')),
         ],
       ),
     );
@@ -481,7 +481,7 @@ class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
       description:
           'Crie a categoria e já cadastre os itens dela, vinculados às aeronaves.',
       maxWidth: 640,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -562,7 +562,7 @@ class _CreateCategoryDialogState extends State<_CreateCategoryDialog> {
           for (int i = 0; i < _drafts.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
+              child: ResponsiveRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
@@ -723,7 +723,7 @@ class _DeleteCategoryDialogState extends State<_DeleteCategoryDialog> {
               'todos serão removidos junto (somem do painel e das propostas '
               'novas; propostas já feitas são preservadas).',
       maxWidth: 480,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

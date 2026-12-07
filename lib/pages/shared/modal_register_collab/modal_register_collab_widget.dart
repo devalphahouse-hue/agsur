@@ -29,8 +29,7 @@ class ModalRegisterCollabWidget extends StatefulWidget {
       _ModalRegisterCollabWidgetState();
 }
 
-class _ModalRegisterCollabWidgetState
-    extends State<ModalRegisterCollabWidget> {
+class _ModalRegisterCollabWidgetState extends State<ModalRegisterCollabWidget> {
   late ModalRegisterCollabModel _model;
   bool _showPwd = false;
   bool _busy = false;
@@ -99,8 +98,8 @@ class _ModalRegisterCollabWidgetState
                     borderRadius: BorderRadius.circular(12),
                     icon: const Icon(Icons.keyboard_arrow_down_rounded,
                         color: Color(0xCCFFFFFF)),
-                    style: GoogleFonts.roboto(
-                        color: Colors.white, fontSize: 14),
+                    style:
+                        GoogleFonts.roboto(color: Colors.white, fontSize: 14),
                     items: _levelOptions
                         .map((v) => DropdownMenuItem(
                             value: v, child: Text(_levelLabel(v))))
@@ -230,18 +229,18 @@ class _ModalRegisterCollabWidgetState
       // conta órfã: e-mail ocupado para sempre e usuário invisível no painel.
       try {
         await UsersTable().insert({
-        'id': CreateAccountAnotherUserCall.userID(auth.jsonBody),
-        'name': _model.tFNameTextController!.text,
-        'email': CreateAccountAnotherUserCall.emailUser(auth.jsonBody),
-        'phone': _model.tFPhoneTextController!.text,
-        'profile_type': isMaster ? 'Admin Master' : ProfileType.Admin.name,
-        'access_level': isMaster ? null : _accessLevel,
-        'cpf': _model.tFCpfTextController!.text,
-        'status': UserStatus.approved.name,
-        'lastname': _model.tFLastNameTextController!.text,
-        'fullname':
-            '${_model.tFNameTextController!.text} ${_model.tFLastNameTextController!.text}'
-                .trim(),
+          'id': CreateAccountAnotherUserCall.userID(auth.jsonBody),
+          'name': _model.tFNameTextController!.text,
+          'email': CreateAccountAnotherUserCall.emailUser(auth.jsonBody),
+          'phone': _model.tFPhoneTextController!.text,
+          'profile_type': isMaster ? 'Admin Master' : ProfileType.Admin.name,
+          'access_level': isMaster ? null : _accessLevel,
+          'cpf': _model.tFCpfTextController!.text,
+          'status': UserStatus.approved.name,
+          'lastname': _model.tFLastNameTextController!.text,
+          'fullname':
+              '${_model.tFNameTextController!.text} ${_model.tFLastNameTextController!.text}'
+                  .trim(),
         });
       } catch (e) {
         await _rollbackContaOrfa(_model.tFEmailTextController!.text, e);
@@ -311,7 +310,7 @@ class _ModalRegisterCollabWidgetState
       description:
           'Crie uma conta interna com perfil administrativo no painel.',
       maxWidth: 720,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -336,7 +335,7 @@ class _ModalRegisterCollabWidgetState
             _CollabSection(
                 icon: Icons.person_outline_rounded, text: 'Dados pessoais'),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -376,10 +375,9 @@ class _ModalRegisterCollabWidgetState
                   _model.tFCpfTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 22),
-            _CollabSection(
-                icon: Icons.contact_mail_outlined, text: 'Contato'),
+            _CollabSection(icon: Icons.contact_mail_outlined, text: 'Contato'),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -428,7 +426,7 @@ class _ModalRegisterCollabWidgetState
                   _model.tFCepTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -512,7 +510,8 @@ class _CollabSection extends StatelessWidget {
           child: Icon(icon, size: 14, color: const Color(0xFFC2D51C)),
         ),
         const SizedBox(width: 10),
-        Text(
+        Flexible(
+            child: Text(
           text,
           style: TextStyle(
             fontSize: 12.5,
@@ -520,7 +519,7 @@ class _CollabSection extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.92),
             letterSpacing: 0.3,
           ),
-        ),
+        )),
         const SizedBox(width: 12),
         Expanded(
           child: Container(
@@ -566,8 +565,7 @@ class _EyeState extends State<_Eye> {
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
             size: 15,
-            color:
-                _hover ? const Color(0xFFC2D51C) : const Color(0xCCFFFFFF),
+            color: _hover ? const Color(0xFFC2D51C) : const Color(0xCCFFFFFF),
           ),
         ),
       ),

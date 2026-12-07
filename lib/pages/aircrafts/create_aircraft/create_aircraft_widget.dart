@@ -683,7 +683,7 @@ class _CreateAircraftWidgetState extends State<CreateAircraftWidget> {
               ),
             ).appStagger(3),
             const SizedBox(height: 24),
-            Row(
+            ResponsiveRow(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 AppSecondaryButton(

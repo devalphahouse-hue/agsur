@@ -123,7 +123,7 @@ class _ModalRegisterAddressWidgetState
       title: 'Cadastrar endereço',
       description: 'Informe o CEP — preenchimento automático de cidade/UF.',
       maxWidth: 720,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -160,7 +160,7 @@ class _ModalRegisterAddressWidgetState
                   _model.tFZipCodeTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -201,7 +201,7 @@ class _ModalRegisterAddressWidgetState
                   _model.tFNeibhTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(

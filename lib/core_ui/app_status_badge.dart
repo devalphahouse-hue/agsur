@@ -53,7 +53,8 @@ class AppStatusBadge extends StatelessWidget {
             Icon(icon, size: dense ? 11 : 12, color: _fg),
             const SizedBox(width: 4),
           ],
-          Text(
+          Flexible(
+              child: Text(
             label,
             style: GoogleFonts.inter(
               fontSize: dense ? 10 : 11,
@@ -61,7 +62,7 @@ class AppStatusBadge extends StatelessWidget {
               color: _fg,
               letterSpacing: 0.2,
             ),
-          ),
+          )),
         ],
       ),
     );

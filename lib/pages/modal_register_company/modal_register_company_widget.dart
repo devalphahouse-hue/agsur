@@ -157,7 +157,7 @@ class _ModalRegisterCompanyWidgetState
       description:
           'Vincule uma empresa a este lead — escolha pessoa jurídica ou física.',
       maxWidth: 700,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -198,7 +198,7 @@ class _ModalRegisterCompanyWidgetState
                   ?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(

@@ -123,7 +123,7 @@ class _EditEmailDialogState extends State<_EditEmailDialog> {
           },
         ),
       ),
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

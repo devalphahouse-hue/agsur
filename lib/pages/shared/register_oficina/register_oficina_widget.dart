@@ -143,7 +143,7 @@ class _RegisterOficinaWidgetState extends State<RegisterOficinaWidget> {
       description:
           'Cadastre uma oficina e vincule aos clientes que ela atende.',
       maxWidth: 760,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -193,7 +193,7 @@ class _RegisterOficinaWidgetState extends State<RegisterOficinaWidget> {
             const SizedBox(height: 22),
             _Section(icon: Icons.contact_mail_outlined, text: 'Contato'),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -244,7 +244,7 @@ class _RegisterOficinaWidgetState extends State<RegisterOficinaWidget> {
                   _model.tFEditCepTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -339,7 +339,7 @@ class _Section extends StatelessWidget {
           child: Icon(icon, size: 14, color: const Color(0xFFC2D51C)),
         ),
         const SizedBox(width: 10),
-        Text(
+        Flexible(child: Text(
           text,
           style: TextStyle(
             fontSize: 12.5,
@@ -347,7 +347,7 @@ class _Section extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.92),
             letterSpacing: 0.3,
           ),
-        ),
+        )),
         const SizedBox(width: 12),
         Expanded(
           child: Container(

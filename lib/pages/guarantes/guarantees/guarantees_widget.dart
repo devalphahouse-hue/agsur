@@ -360,7 +360,7 @@ class _GuaranteeReviewModalState extends State<_GuaranteeReviewModal> {
       description: '${widget.requester} · ID ${g.idRef} · '
           '${dateTimeFormat('dd/MM/yyyy', g.createdAt)}',
       maxWidth: 680,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

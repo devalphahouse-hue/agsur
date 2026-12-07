@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_responsive.dart';
 
 import 'app_card.dart';
 import 'app_storage.dart';
@@ -42,15 +43,18 @@ class AppPersonCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
+      child: ResponsiveRow(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _Avatar(
-            url: avatarUrl,
-            icon: avatarIcon,
-            color: avatarColor,
-            isActive: isActive,
-            initial: _initial(name),
+          Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            child: _Avatar(
+                url: avatarUrl,
+                icon: avatarIcon,
+                color: avatarColor,
+                isActive: isActive,
+                initial: _initial(name)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -60,8 +64,6 @@ class AppPersonCard extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -73,8 +75,6 @@ class AppPersonCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.roboto(
                       fontSize: 12,
                       color: const Color(0xCCFFFFFF),
@@ -94,13 +94,14 @@ class AppPersonCard extends StatelessWidget {
                             Icon(m.icon,
                                 size: 12, color: const Color(0x99FFFFFF)),
                             const SizedBox(width: 4),
-                            Text(
+                            Flexible(
+                                child: Text(
                               m.text,
                               style: GoogleFonts.roboto(
                                 fontSize: 11.5,
                                 color: const Color(0x99FFFFFF),
                               ),
-                            ),
+                            )),
                           ],
                         ),
                     ],
@@ -111,15 +112,7 @@ class AppPersonCard extends StatelessWidget {
           ),
           if (trailing.isNotEmpty) ...[
             const SizedBox(width: 14),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (int i = 0; i < trailing.length; i++) ...[
-                  trailing[i],
-                  if (i != trailing.length - 1) const SizedBox(width: 6),
-                ],
-              ],
-            ),
+            Wrap(spacing: 6, runSpacing: 8, children: trailing),
           ],
         ],
       ),
@@ -190,9 +183,8 @@ class _Avatar extends StatelessWidget {
             width: 12,
             height: 12,
             decoration: BoxDecoration(
-              color: isActive
-                  ? const Color(0xFF4FBFA9)
-                  : const Color(0x99FF5963),
+              color:
+                  isActive ? const Color(0xFF4FBFA9) : const Color(0x99FF5963),
               shape: BoxShape.circle,
               border: Border.all(color: const Color(0xFF404040), width: 2),
             ),

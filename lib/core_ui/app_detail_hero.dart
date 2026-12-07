@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_animations.dart';
 import 'app_storage.dart';
+import 'app_responsive.dart';
 
 /// Hero header rico para telas de detalhe.
 /// Stack: gradiente sutil verde-limão + avatar/ícone grande + título +
@@ -135,15 +136,18 @@ class AppDetailHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
+                    ResponsiveRow(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        _Avatar(
-                          text: avatarText,
-                          icon: avatarIcon,
-                          imageUrl: avatarImageUrl,
-                          tone: tone,
-                        ).appFade(),
+                        Align(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: 1,
+                            child: _Avatar(
+                              text: avatarText,
+                              icon: avatarIcon,
+                              imageUrl: avatarImageUrl,
+                              tone: tone,
+                            )).appFade(),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(
@@ -162,14 +166,12 @@ class AppDetailHero extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                               ],
-                              Row(
+                              ResponsiveRow(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Expanded(
                                     child: Text(
                                       title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.inter(
                                         fontSize: 24,
                                         fontWeight: FontWeight.w800,
@@ -185,8 +187,7 @@ class AppDetailHero extends StatelessWidget {
                                   ],
                                 ],
                               ),
-                              if (subtitle != null &&
-                                  subtitle!.isNotEmpty) ...[
+                              if (subtitle != null && subtitle!.isNotEmpty) ...[
                                 const SizedBox(height: 6),
                                 Text(
                                   subtitle!,
@@ -202,15 +203,7 @@ class AppDetailHero extends StatelessWidget {
                         ),
                         if (actions.isNotEmpty) ...[
                           const SizedBox(width: 14),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (var i = 0; i < actions.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                actions[i],
-                              ],
-                            ],
-                          ),
+                          Wrap(spacing: 8, runSpacing: 10, children: actions),
                         ],
                       ],
                     ),
@@ -234,15 +227,9 @@ class AppDetailHero extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.06),
                           ),
                         ),
-                        child: Row(
+                        child: ResponsiveRow(
                           children: [
                             for (var i = 0; i < stats.length; i++) ...[
-                              if (i > 0)
-                                Container(
-                                  width: 1,
-                                  height: 36,
-                                  color: Colors.white.withValues(alpha: 0.06),
-                                ),
                               Expanded(child: stats[i]),
                             ],
                           ],
@@ -315,7 +302,9 @@ class _Avatar extends StatelessWidget {
   Widget _fallback() {
     if (text != null && text!.isNotEmpty) {
       return Text(
-        text!.length > 2 ? text!.substring(0, 2).toUpperCase() : text!.toUpperCase(),
+        text!.length > 2
+            ? text!.substring(0, 2).toUpperCase()
+            : text!.toUpperCase(),
         style: GoogleFonts.inter(
           fontSize: 22,
           fontWeight: FontWeight.w800,
@@ -333,7 +322,8 @@ class _Avatar extends StatelessWidget {
 }
 
 class HeroChip extends StatelessWidget {
-  const HeroChip({super.key, required this.icon, required this.label, this.tone});
+  const HeroChip(
+      {super.key, required this.icon, required this.label, this.tone});
 
   final IconData icon;
   final String label;
@@ -354,14 +344,15 @@ class HeroChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: t),
           const SizedBox(width: 6),
-          Text(
+          Flexible(
+              child: Text(
             label,
             style: GoogleFonts.inter(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: Colors.white.withValues(alpha: 0.94),
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -369,7 +360,8 @@ class HeroChip extends StatelessWidget {
 }
 
 class HeroStat extends StatelessWidget {
-  const HeroStat({super.key, required this.label, required this.value, this.icon});
+  const HeroStat(
+      {super.key, required this.label, required this.value, this.icon});
 
   final String label;
   final String value;
@@ -386,14 +378,13 @@ class HeroStat extends StatelessWidget {
             Icon(icon, size: 16, color: const Color(0xFFC2D51C)),
             const SizedBox(width: 8),
           ],
-          Column(
+          Expanded(
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -412,7 +403,7 @@ class HeroStat extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -462,7 +453,7 @@ class AppSectionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 14, 12),
-            child: Row(
+            child: ResponsiveRow(
               children: [
                 Container(
                   width: 32,
@@ -507,15 +498,7 @@ class AppSectionCard extends StatelessWidget {
                 ),
                 if (actions.isNotEmpty) ...[
                   const SizedBox(width: 12),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < actions.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 6),
-                        actions[i],
-                      ],
-                    ],
-                  ),
+                  Wrap(spacing: 6, runSpacing: 8, children: actions),
                 ],
               ],
             ),
@@ -577,9 +560,7 @@ class AppDetailRow extends StatelessWidget {
               value.isEmpty ? '—' : value,
               style: GoogleFonts.roboto(
                 fontSize: 13,
-                color: value.isEmpty
-                    ? const Color(0x66FFFFFF)
-                    : Colors.white,
+                color: value.isEmpty ? const Color(0x66FFFFFF) : Colors.white,
                 fontWeight: FontWeight.w500,
                 height: 1.4,
               ),

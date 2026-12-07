@@ -670,7 +670,7 @@ class _RegistedAircraftWidgetState extends State<RegistedAircraftWidget> {
             'catálogo e na criação de propostas. Você pode cadastrá-lo '
             'novamente depois.',
         maxWidth: 460,
-        footer: Row(
+        footer: ResponsiveRow(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             AppSecondaryButton(

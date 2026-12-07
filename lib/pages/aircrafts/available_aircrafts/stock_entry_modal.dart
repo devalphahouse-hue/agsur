@@ -148,7 +148,7 @@ class _StockEntryModalState extends State<StockEntryModal> {
           'calculada como fabricação + $kStockDeliveryOffsetDays dias e pode '
           'ser ajustada.',
       maxWidth: 660,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -419,7 +419,7 @@ class _ModeTabs extends StatelessWidget {
       );
     }
 
-    return Row(
+    return ResponsiveRow(
       children: [
         tab('Digitar', Icons.keyboard_alt_outlined, !sheetMode,
             () => onChanged(false)),

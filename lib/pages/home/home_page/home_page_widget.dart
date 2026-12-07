@@ -606,7 +606,7 @@ class _LatestContracts extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          ResponsiveRow(
             children: [
               Text(
                 'Últimos contratos',
@@ -712,7 +712,7 @@ class _ContractRow extends StatelessWidget {
     return AppCard(
       onTap: () => context.pushNamed(ContractsWidget.routeName),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      child: Row(
+      child: ResponsiveRow(
         children: [
           Container(
             width: 44,
@@ -741,7 +741,7 @@ class _ContractRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
+                ResponsiveRow(
                   children: [
                     Text(
                       'ID #${item.idRef ?? '0000000'}',
@@ -752,7 +752,7 @@ class _ContractRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Container(
+                    if (!context.isStacked) Container(
                       width: 4,
                       height: 4,
                       decoration: const BoxDecoration(
@@ -764,7 +764,6 @@ class _ContractRow extends StatelessWidget {
                     Flexible(
                       child: Text(
                         item.aircraftModel ?? 'Modelo não informado',
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
                           fontSize: 12.5,
                           color: const Color(0xCCFFFFFF),
@@ -774,7 +773,7 @@ class _ContractRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Row(
+                ResponsiveRow(
                   children: [
                     const Icon(Icons.business_outlined,
                         size: 12, color: Color(0x99FFFFFF)),
@@ -782,7 +781,6 @@ class _ContractRow extends StatelessWidget {
                     Flexible(
                       child: Text(
                         item.companyName ?? 'Empresa',
-                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.roboto(
                           fontSize: 11.5,
                           color: const Color(0x99FFFFFF),
@@ -798,7 +796,6 @@ class _ContractRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           item.createdByName!,
-                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.roboto(
                             fontSize: 11.5,
                             color: const Color(0x99FFFFFF),

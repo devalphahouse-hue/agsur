@@ -322,7 +322,7 @@ class _MultiSelectDialogState extends State<_MultiSelectDialog> {
       description:
           'Selecione os clientes que devem ficar acessíveis para este usuário.',
       maxWidth: 640,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

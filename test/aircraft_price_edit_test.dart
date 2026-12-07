@@ -113,8 +113,8 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester t) async {
-    t.view.physicalSize = const Size(1280, 1200);
+  Future<void> open(WidgetTester t, {double width = 1280}) async {
+    t.view.physicalSize = Size(width, 1200);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
@@ -149,6 +149,16 @@ void main() {
     expect(updates, hasLength(1));
     expect(updates.single['price'], 1303182);
     expect(manualWrites, isEmpty);
+    expect(find.text('Catálogo de teste'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets('edição e salvamento de aeronave em tela de 320 px', (t) async {
+    await open(t, width: 320);
+    expect(t.takeException(), isNull);
+    await t.ensureVisible(find.byType(TextField).at(1));
+    await save(t);
+    expect(t.takeException(), isNull);
+    expect(updates.single['price'], 1303182);
     expect(find.text('Catálogo de teste'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });

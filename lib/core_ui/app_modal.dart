@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -46,20 +47,43 @@ class AppModal extends StatelessWidget {
     // dimensionado como se o teclado não existisse e os campos de baixo ficam
     // atrás dele, sem rolagem que alcance. Vale para os 28 usos de AppModal.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final visibleHeight = size.height - keyboard;
+    final safe = MediaQuery.paddingOf(context);
+    final compact = size.width < 768 || size.height - keyboard < 600;
+    final margin = compact ? 12.0 : 24.0;
+    final visibleHeight =
+        math.max(0.0, size.height - keyboard - safe.vertical - margin * 2);
+    final header = _Header(
+      icon: icon,
+      iconBg: _iconBg,
+      iconFg: _iconFg,
+      title: title,
+      description: description,
+    );
+    final footerSection = footer == null
+        ? null
+        : Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(
+                compact ? 16 : 24, 14, compact ? 16 : 24, 20),
+            decoration: BoxDecoration(
+                border: Border(
+                    top: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.06)))),
+            child: footer,
+          );
 
     return Center(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: 24 + keyboard,
+          left: margin + safe.left,
+          right: margin + safe.right,
+          top: margin + safe.top,
+          bottom: margin + keyboard + safe.bottom,
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: maxWidth,
-            maxHeight: visibleHeight * 0.9,
+            maxHeight: visibleHeight,
           ),
           child: Container(
             decoration: BoxDecoration(
@@ -76,36 +100,31 @@ class AppModal extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _Header(
-                  icon: icon,
-                  iconBg: _iconBg,
-                  iconFg: _iconFg,
-                  title: title,
-                  description: description,
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                    child: child,
-                  ),
-                ),
-                if (footer != null)
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.06),
-                        ),
-                      ),
+            child: compact
+                ? SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        header,
+                        Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                            child: child),
+                        if (footerSection != null) footerSection,
+                      ],
                     ),
-                    child: footer!,
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      header,
+                      Flexible(
+                          child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                              child: child)),
+                      if (footerSection != null) footerSection,
+                    ],
                   ),
-              ],
-            ),
           ),
         ),
       ),

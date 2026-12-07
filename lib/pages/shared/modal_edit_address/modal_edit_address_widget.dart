@@ -123,7 +123,7 @@ class _ModalEditAddressWidgetState extends State<ModalEditAddressWidget> {
       title: 'Editar endereço',
       description: 'Atualize os dados do endereço cadastrado.',
       maxWidth: 720,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -188,7 +188,7 @@ class _ModalEditAddressWidgetState extends State<ModalEditAddressWidget> {
                       ?.call(context, v),
                 ),
                 const SizedBox(height: 14),
-                Row(
+                ResponsiveRow(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
@@ -229,7 +229,7 @@ class _ModalEditAddressWidgetState extends State<ModalEditAddressWidget> {
                       _model.tFNeibhTextControllerValidator?.call(context, v),
                 ),
                 const SizedBox(height: 14),
-                Row(
+                ResponsiveRow(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(

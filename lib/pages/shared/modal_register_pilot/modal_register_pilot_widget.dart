@@ -154,7 +154,7 @@ class _ModalRegisterPilotWidgetState extends State<ModalRegisterPilotWidget> {
       description:
           'Cadastre um piloto e vincule às aeronaves que ele poderá acessar.',
       maxWidth: 760,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -179,7 +179,7 @@ class _ModalRegisterPilotWidgetState extends State<ModalRegisterPilotWidget> {
             const _PilotSection(
                 icon: Icons.person_outline_rounded, text: 'Dados pessoais'),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -222,7 +222,7 @@ class _ModalRegisterPilotWidgetState extends State<ModalRegisterPilotWidget> {
             const _PilotSection(
                 icon: Icons.contact_mail_outlined, text: 'Contato'),
             const SizedBox(height: 12),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -271,7 +271,7 @@ class _ModalRegisterPilotWidgetState extends State<ModalRegisterPilotWidget> {
                   _model.tFCepTextControllerValidator?.call(context, v),
             ),
             const SizedBox(height: 14),
-            Row(
+            ResponsiveRow(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -363,7 +363,8 @@ class _PilotSection extends StatelessWidget {
           child: Icon(icon, size: 14, color: const Color(0xFFC2D51C)),
         ),
         const SizedBox(width: 10),
-        Text(
+        Flexible(
+            child: Text(
           text,
           style: TextStyle(
             fontSize: 12.5,
@@ -371,7 +372,7 @@ class _PilotSection extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.92),
             letterSpacing: 0.3,
           ),
-        ),
+        )),
         const SizedBox(width: 12),
         Expanded(
           child: Container(
@@ -417,8 +418,7 @@ class _EyeState extends State<_Eye> {
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
             size: 15,
-            color:
-                _hover ? const Color(0xFFC2D51C) : const Color(0xCCFFFFFF),
+            color: _hover ? const Color(0xFFC2D51C) : const Color(0xCCFFFFFF),
           ),
         ),
       ),

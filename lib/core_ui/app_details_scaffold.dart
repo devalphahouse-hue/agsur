@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_animations.dart';
 import 'app_shell.dart';
+import 'app_responsive.dart';
 
 /// Scaffold padrão de telas de detalhes/edição (uma só linha).
 /// O menu lateral vem do [AppShell]. Esta tela renderiza o conteúdo
@@ -90,55 +91,54 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _BackBtn(onTap: onBack ?? () => Navigator.of(context).maybePop()),
-          const SizedBox(width: 14),
-          Expanded(
+    final identity = Row(
+      children: [
+        _BackBtn(onTap: onBack ?? () => Navigator.of(context).maybePop()),
+        const SizedBox(width: 14),
+        Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.inter(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title,
+                style: GoogleFonts.inter(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: GoogleFonts.roboto(
+                    letterSpacing: -0.4)),
+            if (subtitle != null && subtitle!.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(subtitle!,
+                  style: GoogleFonts.roboto(
                       fontSize: 13,
                       color: const Color(0xAAFFFFFF),
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (actions.isNotEmpty) ...[
-            const SizedBox(width: 14),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  actions[i],
-                ],
-              ],
-            ),
+                      height: 1.35)),
+            ],
           ],
-        ],
-      ),
+        )),
+      ],
+    );
+    final buttons = Wrap(spacing: 8, runSpacing: 10, children: actions);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
+      child: LayoutBuilder(builder: (context, constraints) {
+        if (constraints.maxWidth <
+            kStackBreakpoint * MediaQuery.textScalerOf(context).scale(1)) {
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                identity,
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  buttons,
+                ]
+              ]);
+        }
+        return Row(children: [
+          Expanded(child: identity),
+          if (actions.isNotEmpty) ...[const SizedBox(width: 14), buttons]
+        ]);
+      }),
     );
   }
 }
@@ -242,15 +242,18 @@ class _MiniTopBarState extends State<_MiniTopBar> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
+          Expanded(
+              child: Text(
             widget.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: const Color(0xCCFFFFFF),
               letterSpacing: 0.2,
             ),
-          ),
+          )),
         ],
       ),
     );

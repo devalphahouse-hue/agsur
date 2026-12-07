@@ -1192,7 +1192,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                       children: [
                                         Padding(
                                           padding: EdgeInsets.all(8.0),
-                                          child: Row(
+                                          child: ResponsiveRow(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -1437,7 +1437,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                         ),
                                         Padding(
                                           padding: EdgeInsets.all(8.0),
-                                          child: Row(
+                                          child: ResponsiveRow(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -1682,7 +1682,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                         ),
                                         Padding(
                                           padding: EdgeInsets.all(8.0),
-                                          child: Row(
+                                          child: ResponsiveRow(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -1941,7 +1941,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12.0),
                                   ),
-                                  child: Row(
+                                  child: ResponsiveRow(
                                     mainAxisSize: MainAxisSize.max,
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
@@ -2270,7 +2270,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                       Padding(
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             12.0, 0.0, 12.0, 0.0),
-                                        child: Row(
+                                        child: ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
@@ -2355,7 +2355,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Row(
+                                    ResponsiveRow(
                                       mainAxisSize: MainAxisSize.max,
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -2461,7 +2461,7 @@ class _AircraftDetailsWidgetState extends State<AircraftDetailsWidget> {
                                     Padding(
                                       padding: EdgeInsetsDirectional.fromSTEB(
                                           0.0, 0.0, 12.0, 0.0),
-                                      child: Row(
+                                      child: ResponsiveRow(
                                         mainAxisSize: MainAxisSize.max,
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,

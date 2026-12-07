@@ -121,7 +121,7 @@ class _CreateItemsStandardWidgetState extends State<CreateItemsStandardWidget> {
                         ),
                         child: Padding(
                           padding: EdgeInsets.all(24.0),
-                          child: Row(
+                          child: ResponsiveRow(
                             mainAxisSize: MainAxisSize.max,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -912,7 +912,7 @@ class _EditItemSeriesDialogState extends State<_EditItemSeriesDialog> {
       title: 'Editar item de série',
       description: 'Atualize o nome, a quantidade e as aeronaves vinculadas.',
       maxWidth: 560,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -1116,7 +1116,7 @@ class _CreateItemSeriesDialogState extends State<_CreateItemSeriesDialog> {
       description:
           'Informe a categoria, o nome, a quantidade e as aeronaves vinculadas.',
       maxWidth: 560,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

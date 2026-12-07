@@ -82,7 +82,7 @@ class _StockMoveModalState extends State<StockMoveModal> {
               'Venda não é por aqui: ela sai sozinha quando a proposta vira contrato.'
           : 'A aeronave volta para o estoque como Disponível.',
       maxWidth: 520,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

@@ -239,7 +239,7 @@ class _StockUnitPickerModalState extends State<StockUnitPickerModal> {
           'Aparecem as aeronaves em estoque com status Disponível ou Em '
               'negociação. As que estão em contrato ativo aparecem bloqueadas.',
       maxWidth: 640,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -367,8 +367,6 @@ class _StockUnitPickerModalState extends State<StockUnitPickerModal> {
                     u.aircraftModelName.isEmpty
                         ? 'Modelo não informado'
                         : u.aircraftModelName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -386,8 +384,6 @@ class _StockUnitPickerModalState extends State<StockUnitPickerModal> {
                       if (isCurrent) 'escolhida',
                       if (blocked) 'em outro contrato ativo',
                     ].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
                       fontSize: 11.5,
                       color: const Color(0xB3FFFFFF),
@@ -503,8 +499,6 @@ class StockUnitField extends StatelessWidget {
               children: [
                 Text(
                   u.aircraftModelName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

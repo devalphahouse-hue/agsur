@@ -115,7 +115,7 @@ class _CreateContractTermsWidgetState extends State<CreateContractTermsWidget> {
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
+                                        ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
@@ -475,7 +475,7 @@ class _CreateContractTermsWidgetState extends State<CreateContractTermsWidget> {
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
+                                        ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,

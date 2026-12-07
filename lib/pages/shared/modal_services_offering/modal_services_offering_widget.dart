@@ -283,7 +283,7 @@ class _ModalServicesOfferingWidgetState
       description:
           'Selecione o tipo, descreva os modelos atendidos e anexe o PDF da carta.',
       maxWidth: 700,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

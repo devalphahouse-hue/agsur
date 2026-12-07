@@ -340,7 +340,7 @@ class _ReviewModalState extends State<_ReviewModal> {
       description: '${widget.oficina} · enviada em '
           '${dateTimeFormat('dd/MM/yyyy', widget.order.createdAt)}',
       maxWidth: 640,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

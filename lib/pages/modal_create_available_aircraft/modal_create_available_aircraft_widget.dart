@@ -336,7 +336,7 @@ class _ModalCreateAvailableAircraftWidgetState
                 onTap: () => _pickDate(edit: false),
               ),
               const SizedBox(height: 14),
-              Row(
+              ResponsiveRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
@@ -458,7 +458,7 @@ class _ModalCreateAvailableAircraftWidgetState
           onTap: () {},
         ),
         const SizedBox(height: 14),
-        Row(
+        ResponsiveRow(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
@@ -564,7 +564,7 @@ class _ModalCreateAvailableAircraftWidgetState
                 onTap: () => _pickDate(edit: true),
               ),
               const SizedBox(height: 14),
-              Row(
+              ResponsiveRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(

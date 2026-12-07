@@ -163,7 +163,7 @@ class _ModalEditCompanyWidgetState extends State<ModalEditCompanyWidget> {
       title: 'Editar empresa',
       description: 'Atualize as informações da empresa.',
       maxWidth: 700,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -216,7 +216,7 @@ class _ModalEditCompanyWidgetState extends State<ModalEditCompanyWidget> {
                         ?.call(context, v),
                   ),
                   const SizedBox(height: 14),
-                  Row(
+                  ResponsiveRow(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(

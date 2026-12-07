@@ -1005,7 +1005,7 @@ class _EditOptionalItemDialogState extends State<_EditOptionalItemDialog> {
       title: 'Editar item opcional',
       description: 'Atualize o nome, o preço e as aeronaves vinculadas.',
       maxWidth: 560,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(
@@ -1287,7 +1287,7 @@ class _CreateOptionalItemDialogState extends State<_CreateOptionalItemDialog> {
       description:
           'Informe a categoria, o nome, a quantidade, o preço e as aeronaves vinculadas.',
       maxWidth: 560,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

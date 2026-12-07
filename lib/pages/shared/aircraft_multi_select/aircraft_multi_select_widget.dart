@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/core_ui/app_responsive.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '/backend/supabase/supabase.dart';
@@ -152,7 +153,7 @@ class _AircraftMultiSelectWidgetState extends State<AircraftMultiSelectWidget> {
             ),
             const SizedBox(height: 10),
             // busca + marcar todas
-            Row(
+            ResponsiveRow(
               children: [
                 Expanded(
                   child: TextField(

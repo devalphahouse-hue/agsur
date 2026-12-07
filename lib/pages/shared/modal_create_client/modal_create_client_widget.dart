@@ -241,7 +241,7 @@ class _ModalCreateClientWidgetState extends State<ModalCreateClientWidget> {
           description:
               'Selecione um lead, defina senha temporária e libere o acesso à plataforma.',
           maxWidth: 560,
-          footer: Row(
+          footer: ResponsiveRow(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               AppSecondaryButton(

@@ -211,11 +211,12 @@ class _ViewEditSellerWidgetState extends State<ViewEditSellerWidget> {
                                 if (!_model.edit) {
                                   return Padding(
                                     padding: EdgeInsetsDirectional.fromSTEB(
-                                        36.0, 28.0, 36.0, 36.0),
+                                        context.isStacked ? 16.0 : 36.0, 28.0,
+                                        context.isStacked ? 16.0 : 36.0, 36.0),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
+                                        ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
@@ -605,7 +606,7 @@ class _ViewEditSellerWidgetState extends State<ViewEditSellerWidget> {
                                         Align(
                                           alignment:
                                               AlignmentDirectional(-1.0, 0.0),
-                                          child: Row(
+                                          child: ResponsiveRow(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -724,11 +725,12 @@ class _ViewEditSellerWidgetState extends State<ViewEditSellerWidget> {
                                 } else {
                                   return Padding(
                                     padding: EdgeInsetsDirectional.fromSTEB(
-                                        36.0, 28.0, 36.0, 36.0),
+                                        context.isStacked ? 16.0 : 36.0, 28.0,
+                                        context.isStacked ? 16.0 : 36.0, 36.0),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
+                                        ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,

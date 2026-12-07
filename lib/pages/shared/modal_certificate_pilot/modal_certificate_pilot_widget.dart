@@ -162,7 +162,7 @@ class _ModalCertificatePilotWidgetState
       description:
           'Vincule um certificado, defina a validade e anexe o comprovante.',
       maxWidth: 620,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

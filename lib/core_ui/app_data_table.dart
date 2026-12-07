@@ -30,10 +30,8 @@ class AppDataColumn<T> {
 
 /// Tabela do painel com colunas, seleção múltipla e ação em lote.
 ///
-/// Responsividade: abaixo de [kStackBreakpoint] a tabela rola na horizontal
-/// dentro do próprio container (largura mínima [minWidth]) — a página nunca
-/// rola lateralmente. O cabeçalho rola junto com o corpo, então as colunas
-/// continuam alinhadas.
+/// Quando as colunas não cabem na largura disponível, cada registro vira
+/// um card com todos os campos e ações, sem rolagem lateral.
 ///
 /// Seleção: quando [onSelectionChanged] é passado, aparece a coluna de
 /// checkbox e a barra de ação em lote. Sem ela, a tabela é só leitura.
@@ -102,31 +100,89 @@ class AppDataTable<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final table = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _header(context),
-        for (int i = 0; i < items.length; i++) _row(context, items[i], i),
-      ],
-    );
+    return LayoutBuilder(builder: (context, constraints) {
+      final cards = constraints.maxWidth < minWidth ||
+          constraints.maxWidth <
+              kStackBreakpoint * MediaQuery.textScalerOf(context).scale(1);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_selectionEnabled && _selected.isNotEmpty) _bulkBar(context),
+          if (cards) ...[
+            if (_selectionEnabled)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Selecionar todos desta página',
+                    style: TextStyle(color: Colors.white)),
+                activeColor: const Color(0xFFC2D51C),
+                checkColor: const Color(0xFF313131),
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _allSelected,
+                onChanged:
+                    _selectableItems.isEmpty ? null : (_) => _toggleAll(),
+              ),
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _mobileCard(context, item),
+              ),
+          ] else
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _header(context),
+                  for (int i = 0; i < items.length; i++)
+                    _row(context, items[i], i),
+                ],
+              ),
+            ),
+        ],
+      );
+    });
+  }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_selectionEnabled && _selected.isNotEmpty) _bulkBar(context),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: context.isStacked
-              ? SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: minWidth),
-                    child: SizedBox(width: minWidth, child: table),
-                  ),
-                )
-              : table,
+  Widget _mobileCard(BuildContext context, T item) {
+    return _TableCardScope(
+      child: AppCard(
+        onTap: onRowTap == null ? null : () => onRowTap!(item),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_selectionEnabled)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Selecionar registro',
+                    style: TextStyle(color: Colors.white)),
+                activeColor: const Color(0xFFC2D51C),
+                checkColor: const Color(0xFF313131),
+                value: _selected.contains(rowId(item)),
+                onChanged: (isSelectable?.call(item) ?? true)
+                    ? (_) => _toggleOne(item)
+                    : null,
+              ),
+            for (int i = 0; i < columns.length; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              if (columns[i].label.isNotEmpty) ...[
+                Text(columns[i].label,
+                    style: GoogleFonts.inter(
+                        fontSize: 11, color: const Color(0xAAFFFFFF))),
+                const SizedBox(height: 4),
+              ],
+              // Ignore desktop column widths/alignment. Values and controls
+              // receive the full card width, including the row actions.
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: columns[i].cell(item)),
+            ],
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -136,7 +192,7 @@ class AppDataTable<T> extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: AppCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
+        child: ResponsiveRow(
           children: [
             Icon(Icons.check_circle_outline_rounded,
                 size: 18, color: const Color(0xFFC2D51C)),
@@ -196,7 +252,8 @@ class AppDataTable<T> extends StatelessWidget {
               child: Checkbox(
                 value: _allSelected,
                 tristate: false,
-                onChanged: _selectableItems.isEmpty ? null : (_) => _toggleAll(),
+                onChanged:
+                    _selectableItems.isEmpty ? null : (_) => _toggleAll(),
                 side: const BorderSide(color: Color(0x66FFFFFF), width: 1.4),
                 activeColor: const Color(0xFFC2D51C),
                 checkColor: const Color(0xFF313131),
@@ -359,8 +416,10 @@ class AppCellText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      maxLines: _TableCardScope.maybeOf(context) ? null : 1,
+      overflow: _TableCardScope.maybeOf(context)
+          ? TextOverflow.visible
+          : TextOverflow.ellipsis,
       style: GoogleFonts.inter(
         fontSize: 13,
         fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
@@ -368,4 +427,12 @@ class AppCellText extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TableCardScope extends InheritedWidget {
+  const _TableCardScope({required super.child});
+  static bool maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TableCardScope>() != null;
+  @override
+  bool updateShouldNotify(_TableCardScope oldWidget) => false;
 }

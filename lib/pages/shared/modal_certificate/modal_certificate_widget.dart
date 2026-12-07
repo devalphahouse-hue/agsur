@@ -121,7 +121,7 @@ class _ModalCertificateWidgetState extends State<ModalCertificateWidget> {
           ? 'Cadastre um tipo de certificado disponível para os pilotos.'
           : 'Atualize o nome do certificado.',
       maxWidth: 540,
-      footer: Row(
+      footer: ResponsiveRow(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppSecondaryButton(

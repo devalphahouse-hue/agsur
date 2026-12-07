@@ -170,7 +170,7 @@ class _ViewEditLeadWidgetState extends State<ViewEditLeadWidget> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Row(
+                                  ResponsiveRow(
                                     mainAxisSize: MainAxisSize.max,
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -261,11 +261,12 @@ class _ViewEditLeadWidgetState extends State<ViewEditLeadWidget> {
                                 if (!_model.edit) {
                                   return Padding(
                                     padding: EdgeInsetsDirectional.fromSTEB(
-                                        36.0, 28.0, 36.0, 36.0),
+                                        context.isStacked ? 16.0 : 36.0, 28.0,
+                                        context.isStacked ? 16.0 : 36.0, 36.0),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
+                                        ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
@@ -1236,11 +1237,12 @@ class _ViewEditLeadWidgetState extends State<ViewEditLeadWidget> {
                                 } else {
                                   return Padding(
                                     padding: EdgeInsetsDirectional.fromSTEB(
-                                        36.0, 28.0, 36.0, 36.0),
+                                        context.isStacked ? 16.0 : 36.0, 28.0,
+                                        context.isStacked ? 16.0 : 36.0, 36.0),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
+                                        ResponsiveRow(
                                           mainAxisSize: MainAxisSize.max,
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,

@@ -59,11 +59,13 @@ class AppListScaffold extends StatelessWidget {
                   ),
                   if (search != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 0, 28, 12),
+                      padding: EdgeInsets.fromLTRB(
+                          wide ? 28 : 16, 0, wide ? 28 : 16, 12),
                       child: search!,
                     ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 4, 28, 0),
+                    padding: EdgeInsets.fromLTRB(
+                        wide ? 28 : 16, 4, wide ? 28 : 16, 0),
                     child: body,
                   ),
                 ],
@@ -130,15 +132,18 @@ class _MiniTopBarState extends State<_MiniTopBar> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
+          Expanded(
+              child: Text(
             widget.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.inter(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: const Color(0xCCFFFFFF),
               letterSpacing: 0.2,
             ),
-          ),
+          )),
         ],
       ),
     ).appFade();

@@ -955,8 +955,7 @@ class _TrackingCard extends StatelessWidget {
                         color: Colors.white,
                         letterSpacing: -0.1,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -1045,7 +1044,7 @@ class _TrackingCard extends StatelessWidget {
                   // comprido. Última linha ímpar deixa a 2ª coluna vazia.
                   for (var i = 0; i < _valueFields.length; i += 2) ...[
                     if (i > 0) const SizedBox(height: 10),
-                    Row(
+                    ResponsiveRow(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
@@ -1240,7 +1239,7 @@ class _ChecklistBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0x14FFFFFF)),
       ),
-      child: Row(
+      child: ResponsiveRow(
         children: [
           Icon(
             complete

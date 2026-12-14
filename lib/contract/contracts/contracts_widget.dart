@@ -122,7 +122,14 @@ class _ContractsWidgetState extends State<ContractsWidget> {
       return;
     }
 
-    final info = await askCancelContract(context, referencia: ref);
+    String? unavailable;
+    try {
+      final recipients=await SupaFlow.client.rpc('whatsapp_reminder_recipients',params:{'p_lead_id':item.leadId,'p_type':'vendedor'});
+      final valid=(recipients as List).any((r){final digits=(r['phone']?.toString() ?? '').replaceAll(RegExp(r'[^0-9]'),'');return RegExp(r'^(55)?[1-9][0-9]{9,10}$').hasMatch(digits);});
+      if(!valid) unavailable='O vendedor responsável está sem telefone válido ou ativo. Atualize o cadastro em Vendedores para habilitar o WhatsApp. Você pode manter o retorno interno.';
+    } catch (_) {unavailable='Não foi possível verificar o WhatsApp do vendedor. O retorno pode ser programado no painel.';}
+    if(!mounted)return;
+    final info = await askCancelContract(context, referencia: ref, whatsappUnavailableReason: unavailable);
     if (info == null || !mounted) return;
 
     // Segundo passo: repete o que será gravado antes de gravar.
@@ -154,7 +161,7 @@ class _ContractsWidgetState extends State<ContractsWidget> {
       eyebrow: 'Funil de vendas',
       title: 'Contratos',
       description:
-          'Propostas que viraram contrato fechado. Disparam a esteira de tracking.',
+          'Contratos ativos e cancelados. Use o filtro Cancelados para consultar motivo e retorno. O cliente permanece em Clientes.',
       search: AppSearchInput(
         value: _query,
         placeholder: 'Buscar por empresa, ID ou aeronave...',

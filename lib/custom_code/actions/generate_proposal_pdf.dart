@@ -587,6 +587,10 @@ Future<Uint8List> buildProposalPdf(
               ),
             ),
 
+            if (proposal.configurationPanel != null || proposal.configurationStripe != null || proposal.configurationFilter != null)
+              pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                child: pw.Text(_pdfSafe('Configuracao da aeronave: Painel ${proposal.configurationPanel ?? "a definir"} | Faixa ${proposal.configurationStripe ?? "a definir"} | Filtro ${proposal.configurationFilter ?? "a definir"}'),style: const pw.TextStyle(fontSize: 7))),
+
             // Itens de série (vêm de fábrica com a aeronave; o preço já está
             // incluso no valor base — por isso "Incluso" e sem coluna de total,
             // senão o leitor somaria de novo).

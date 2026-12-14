@@ -34,6 +34,7 @@ class VwStockUnitsRow extends SupabaseDataRow {
   bool get inStock => getField<bool>('in_stock') ?? false;
   DateTime? get createdAt => getField<DateTime>('created_at');
   List<String> get openProposalRefs => getListField<String>('open_proposal_refs');
+  List<String> get negotiationSellers => getListField<String>('negotiation_sellers');
   String? get contractId => getField<String>('contract_id');
   String? get contractProposalId => getField<String>('contract_proposal_id');
 }

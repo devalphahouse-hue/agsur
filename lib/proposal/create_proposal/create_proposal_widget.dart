@@ -1,3 +1,6 @@
+import '/proposal/components/proposal_financing_fields.dart';
+import '/custom_code/actions/index.dart' as actions;
+import '/proposal/components/sales_configuration.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import 'package:uuid/uuid.dart';
 import '/backend/api_requests/api_calls.dart';
@@ -141,6 +144,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
     if (u == null || !mounted) return;
     safeSetState(() {
       _model.stockUnit = u;
+      if (u.deliveryDate != null) _model.datePicked = u.deliveryDate;
       if (_model.dpdAircraftValue != u.aircraftId) {
         _model.dpdAircraftValue = u.aircraftId;
         _model.dpdAircraftValueController?.value = u.aircraftId;
@@ -148,15 +152,30 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
     });
   }
 
+  Future<void> _openCreatedPdf() async {
+    try {
+      final response = await GetProposalDetailsCall.call(pProposalId: _submissionId);
+      if (!response.succeeded) throw StateError('Proposta indisponível para PDF.');
+      final body=response.jsonBody;
+      final details=GetProposalDetailsStruct(proposal:GetProposalDetailsCall.objProposal(body),proposalLead:GetProposalDetailsCall.objProposalLead(body),proposalCompany:GetProposalDetailsCall.objProposalCompany(body),proposalAddress:GetProposalDetailsCall.objProposalAddress(body),proposalAircraft:GetProposalDetailsCall.objProposalAircraft(body),proposalSeriesItems:GetProposalDetailsCall.objProposalSeriesItem(body),proposalOptionalItems:GetProposalDetailsCall.objProposalOptionItems(body));
+      final f=(await ProposalFinancingTable().querySingleRow(queryFn:(q)=>q.eq('proposal_id',_submissionId))).single;
+      await actions.generateProposalPdf(details,GetFinancialProposalStruct(fullprice:details.proposal.fullprice,sinal:f.downPayment,depositoInicial:f.initialDeposit,taxaPremium:f.premiumRate,prazo:f.termLength,taxaJuros:f.interestRate,taxaSofr:f.sofrRate,taxaJurosEfetivos:f.sofrRate+f.interestRate,dataCredito:f.creditDate,creditoTotal:f.totalDeposit),currentUserDisplayName.isEmpty ? 'Equipe Agsur' : currentUserDisplayName);
+    } catch (_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Proposta cadastrada. Não foi possível abrir o PDF agora. Use Gerar PDF nos detalhes da proposta; não cadastre novamente.')));
+    }
+  }
+
+  final _configuration = SalesConfiguration();
   final _manualItems = <ProposalItemDraft>[];
   final _catalogDiscounts = <String, double>{};
+  final _catalogQuantities = <String, int>{};
 
   List<ProposalItemDraft> get _proposalItems => [
     for (final row in _model.itemsOptional)
       ProposalItemDraft(
         catalogId: row.id,
         name: row.itemName,
-        quantity: row.qty,
+        quantity: _catalogQuantities[row.id] ?? row.qty,
         price: row.price,
         discount: _catalogDiscounts[row.id] ?? 0,
       ),
@@ -170,6 +189,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
     setState(() {
       if (changed.catalogId != null) {
         _catalogDiscounts[changed.catalogId!] = changed.discount;
+        _catalogQuantities[changed.catalogId!] = changed.quantity;
       } else if (item != null) {
         _manualItems[_manualItems.indexOf(item)] = changed;
       } else {
@@ -3256,6 +3276,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                                     _model.itemsOptional.clear();
                                                     _model.listIds.clear();
                                                     _catalogDiscounts.clear();
+                                                    _catalogQuantities.clear();
                                                   }
                                                   _model.optionalItemsByCategory
                                                       .clear();
@@ -5382,6 +5403,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                               },
                             ),
                           ),
+                        SalesConfigurationEditor(draft: _configuration),
                           ProposalItemsEditor(
                             items: _proposalItems,
                             onAdd: () => _editItem(),
@@ -5394,6 +5416,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                 _model.itemsOptional.removeWhere((row) => row.id == item.catalogId);
                                 _model.listIds.remove(item.catalogId);
                                 _catalogDiscounts.remove(item.catalogId);
+                                _catalogQuantities.remove(item.catalogId);
                               }
                             }),
                           ),
@@ -5503,850 +5526,7 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 16.0),
-                            child: FutureBuilder<List<FinancingRatesRow>>(
-                              future: FinancingRatesTable().querySingleRow(
-                                queryFn: (q) => q,
-                              ),
-                              builder: (context, snapshot) {
-                                // Customize what your widget looks like when it's loading.
-                                if (!snapshot.hasData) {
-                                  return Center(
-                                    child: SizedBox(
-                                      width: 40.0,
-                                      height: 40.0,
-                                      child: SpinKitFoldingCube(
-                                        color: Color(0xFFC2D51C),
-                                        size: 40.0,
-                                      ),
-                                    ),
-                                  );
-                                }
-                                List<FinancingRatesRow>
-                                    cTCsrdAircraftFinancingRatesRowList =
-                                    snapshot.data!;
-
-                                final cTCsrdAircraftFinancingRatesRow =
-                                    cTCsrdAircraftFinancingRatesRowList
-                                            .isNotEmpty
-                                        ? cTCsrdAircraftFinancingRatesRowList
-                                            .first
-                                        : null;
-
-                                return Container(
-                                  width: MediaQuery.sizeOf(context).width * 1.0,
-                                  constraints: BoxConstraints(
-                                    maxWidth: double.infinity,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFF404040),
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        context.isStacked ? 16.0 : 36.0, 28.0,
-                                        context.isStacked ? 16.0 : 36.0, 36.0),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        ResponsiveRow(
-                                          mainAxisSize: MainAxisSize.max,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Align(
-                                              alignment: AlignmentDirectional(
-                                                  -1.0, 0.0),
-                                              child: Text(
-                                                'Dados de Financiamento',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.roboto(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      fontSize: 18.0,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        Divider(
-                                          thickness: 2.0,
-                                          color: Color(0x74FFFFFF),
-                                        ),
-                                        InkWell(
-                                          splashColor: Colors.transparent,
-                                          focusColor: Colors.transparent,
-                                          hoverColor: Colors.transparent,
-                                          highlightColor: Colors.transparent,
-                                          onTap: () async {
-                                            final _datePickedDate =
-                                                await showDatePicker(
-                                              context: context,
-                                              initialDate: getCurrentTimestamp,
-                                              firstDate: (getCurrentTimestamp ??
-                                                  DateTime(1900)),
-                                              lastDate: DateTime(2050),
-                                              builder: (context, child) {
-                                                return wrapInMaterialDatePickerTheme(
-                                                  context,
-                                                  child!,
-                                                  headerBackgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .primary,
-                                                  headerForegroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .info,
-                                                  headerTextStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .headlineLarge
-                                                          .override(
-                                                            font: GoogleFonts
-                                                                .inter(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              fontStyle: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .headlineLarge
-                                                                  .fontStyle,
-                                                            ),
-                                                            fontSize: 32.0,
-                                                            letterSpacing: 0.0,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .headlineLarge
-                                                                    .fontStyle,
-                                                          ),
-                                                  pickerBackgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondaryBackground,
-                                                  pickerForegroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .primaryText,
-                                                  selectedDateTimeBackgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .primary,
-                                                  selectedDateTimeForegroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .info,
-                                                  actionButtonForegroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .primaryText,
-                                                  iconSize: 20.0,
-                                                );
-                                              },
-                                            );
-
-                                            if (_datePickedDate != null) {
-                                              safeSetState(() {
-                                                _model.datePicked = DateTime(
-                                                  _datePickedDate.year,
-                                                  _datePickedDate.month,
-                                                  _datePickedDate.day,
-                                                );
-                                              });
-                                            } else if (_model.datePicked !=
-                                                null) {
-                                              safeSetState(() {
-                                                _model.datePicked =
-                                                    getCurrentTimestamp;
-                                              });
-                                            }
-                                          },
-                                          child: Container(
-                                            width: MediaQuery.sizeOf(context)
-                                                    .width *
-                                                1.0,
-                                            height: 48.0,
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                              border: Border.all(
-                                                color: Color(0x72FFFFFF),
-                                                width: 1.0,
-                                              ),
-                                            ),
-                                            child: Align(
-                                              alignment: AlignmentDirectional(
-                                                  -1.0, 0.0),
-                                              child: Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        12.0, 0.0, 12.0, 0.0),
-                                                child: Text(
-                                                  valueOrDefault<String>(
-                                                    _model.datePicked != null
-                                                        ? dateTimeFormat(
-                                                            "d/M/y",
-                                                            _model.datePicked,
-                                                            locale: FFLocalizations
-                                                                    .of(context)
-                                                                .languageCode,
-                                                          )
-                                                        : 'Selecione a data de crédito',
-                                                    '00/00/0000',
-                                                  ),
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        color: valueOrDefault<
-                                                            Color>(
-                                                          _model.datePicked !=
-                                                                  null
-                                                              ? FlutterFlowTheme
-                                                                      .of(
-                                                                          context)
-                                                                  .secondaryBackground
-                                                              : Color(
-                                                                  0x72FFFFFF),
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .secondaryBackground,
-                                                        ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        FlutterFlowDropDown<String>(
-                                          controller: _model
-                                                  .dPDLengthValueController ??=
-                                              FormFieldController<String>(
-                                            _model.dPDLengthValue ??= '',
-                                          ),
-                                          options:
-                                              List<String>.from(['5', '7']),
-                                          optionLabels: ['5 anos', '7 anos'],
-                                          onChanged: (val) => safeSetState(() =>
-                                              _model.dPDLengthValue = val),
-                                          height: 54.0,
-                                          searchHintTextStyle: FlutterFlowTheme
-                                                  .of(context)
-                                              .labelMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .labelMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .labelMedium
-                                                          .fontStyle,
-                                                ),
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelMedium
-                                                        .fontStyle,
-                                              ),
-                                          searchTextStyle: FlutterFlowTheme.of(
-                                                  context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                          textStyle: FlutterFlowTheme.of(
-                                                  context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                          hintText:
-                                              'Selecione o prazo de financiamento...',
-                                          searchHintText:
-                                              'Digite o nome aqui...',
-                                          searchCursorColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondaryBackground,
-                                          icon: Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            color: Color(0x72FFFFFF),
-                                            size: 24.0,
-                                          ),
-                                          fillColor: Color(0xFF404040),
-                                          elevation: 2.0,
-                                          borderColor: Color(0x72FFFFFF),
-                                          borderWidth: 0.0,
-                                          borderRadius: 8.0,
-                                          margin:
-                                              EdgeInsetsDirectional.fromSTEB(
-                                                  12.0, 0.0, 12.0, 0.0),
-                                          hidesUnderline: true,
-                                          isOverButton: false,
-                                          isSearchable: true,
-                                          isMultiSelect: false,
-                                        ),
-                                        TextFormField(
-                                          controller: _model
-                                              .tFDownPaymentTextController,
-                                          focusNode:
-                                              _model.tFDownPaymentFocusNode,
-                                          autofocus: false,
-                                          readOnly: true,
-                                          obscureText: false,
-                                          decoration: InputDecoration(
-                                            isDense: false,
-                                            labelText: 'Sinal',
-                                            labelStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'E-mail do usuário',
-                                            hintStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                            enabledBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color: Color(0x72FFFFFF),
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            focusedBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primary,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            errorBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .error,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            focusedErrorBorder:
-                                                OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .error,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            filled: true,
-                                            fillColor: Color(0x72FFFFFF),
-                                          ),
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                          cursorColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondaryBackground,
-                                          validator: _model
-                                              .tFDownPaymentTextControllerValidator
-                                              .asValidator(context),
-                                        ),
-                                        TextFormField(
-                                          controller: _model
-                                              .tFInitialDepositTextController,
-                                          focusNode:
-                                              _model.tFInitialDepositFocusNode,
-                                          onChanged: (value) {
-                                            _model.tFTotalDepositTextController?.text = value;
-                                          },
-                                          autofocus: false,
-                                          obscureText: false,
-                                          decoration: InputDecoration(
-                                            isDense: false,
-                                            labelText: 'Entrada total (inclui o sinal)',
-                                            labelStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'Entrada total (inclui o sinal)',
-                                            hintStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                            enabledBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color: Color(0x72FFFFFF),
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            focusedBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primary,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            errorBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .error,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            focusedErrorBorder:
-                                                OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .error,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            filled: true,
-                                            fillColor: Color(0xFF404040),
-                                          ),
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                          cursorColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondaryBackground,
-                                          validator: _model
-                                              .tFInitialDepositTextControllerValidator
-                                              .asValidator(context),
-                                        ),
-                                        TextFormField(
-                                          controller: _model
-                                              .tFTotalDepositTextController,
-                                          focusNode:
-                                              _model.tFTotalDepositFocusNode,
-                                          autofocus: false,
-                                          readOnly: true,
-                                          obscureText: false,
-                                          decoration: InputDecoration(
-                                            isDense: false,
-                                            labelText:
-                                                'Percentual total de entrada',
-                                            labelStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'Percentual total de entrada',
-                                            hintStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                            enabledBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color: Color(0x72FFFFFF),
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            focusedBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primary,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            errorBorder: OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .error,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            focusedErrorBorder:
-                                                OutlineInputBorder(
-                                              borderSide: BorderSide(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .error,
-                                                width: 1.0,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                            ),
-                                            filled: true,
-                                            fillColor: Color(0x72FFFFFF),
-                                          ),
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                          cursorColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondaryBackground,
-                                          validator: _model
-                                              .tFTotalDepositTextControllerValidator
-                                              .asValidator(context),
-                                        ),
-                                      ].divide(SizedBox(height: 16.0)),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
+                          ProposalFinancingFields(creditDate:_model.datePicked,term:_model.dPDLengthValue,entryController:_model.tFInitialDepositTextController!,onDate:(d)=>setState(()=>_model.datePicked=d),onTerm:(v)=>setState(()=>_model.dPDLengthValue=v)),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 16.0, 20.0, 16.0, 16.0),
@@ -6416,6 +5596,10 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                     child: Builder(
                                       builder: (context) => FFButtonWidget(
                                         onPressed: () async {
+                                          if (!_configuration.complete) {
+                                            showWriteError(context, 'Selecione painel, faixa e filtro na configuração obrigatória da aeronave.');
+                                            return;
+                                          }
                                           await showDialog(
                                             barrierColor: Color(0x9A000000),
                                             context: context,
@@ -6520,7 +5704,9 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                                         return;
                                                       }
                                                       try {
-                                                      await SupaFlow.client.rpc('create_proposal_with_items', params: {
+                                                      if (!_configuration.complete) throw StateError('Selecione painel, faixa e filtro na configuração da aeronave.');
+                                                      await SupaFlow.client.rpc('create_configured_proposal', params: {
+                                                        'p_configuration': _configuration.toJson(),
                                                         'p_id': _submissionId,
                                                         'p_lead_id': FFAppState().asGetLeadProposal.lead.id,
                                                         'p_aircraft_id': FFAppState().asGetAircraftProposal.id,
@@ -6543,6 +5729,8 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                                       // (BUG-003).
                                                       Navigator.of(dialogContext)
                                                           .maybePop();
+                                                      await _openCreatedPdf();
+                                                      if (!mounted) return;
                                                       context.pushNamed(
                                                           ProposalsWidget
                                                               .routeName);

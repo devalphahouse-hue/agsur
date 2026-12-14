@@ -42,6 +42,7 @@ void main() {
       final details = GetProposalDetailsStruct(
         proposal: ProposalStruct(
             idRef: 'TESTE-PDF',
+            configurationPanel: 'MVP', configurationStripe: 'Azul', configurationFilter: 'Xflow',
             createdAt: '2026-11-30T12:00:00Z',
             fullprice: 1440115),
         proposalLead: ProposalLeadStruct(fullname: 'Cliente de demonstração'),

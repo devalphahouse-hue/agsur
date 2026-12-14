@@ -1,3 +1,5 @@
+import '/proposal/components/client_reuse_confirmation.dart';
+import '/proposal/components/sales_configuration.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/client_reuse.dart';
@@ -144,6 +146,7 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
       } else {
         final data = changed.catalogId == null ? changed.toDatabase() : {
           'discount_percent': changed.discount,
+          'quantity': changed.quantity,
         };
         await SupaFlow.client.from('proposal_item').update(data)
             .eq('id', changed.savedId!).eq('proposal_id', widget.proposalId!)
@@ -282,16 +285,8 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
     safeSetState(() {});
   }
 
-  /// Aplica a [decideClientReuse] quando a conversão encontra um usuário com
-  /// o e-mail confirmado. Devolve `false` quando a conversão deve ser
-  /// abortada (e-mail de cliente de outro lead, ou de quem não é Cliente).
-  ///
-  /// No `reusarEVincular`, grava `users.lead_id` — sem o vínculo o lead nunca
-  /// sai da lista de leads (a classificação é derivada em
-  /// `lead_conversion.dart`). A RLS de hoje só deixa Admin Master atualizar
-  /// cadastro de terceiro (`user_security_update`), então um bloqueio aqui
-  /// não aborta: a conversão segue e o aviso explica que o lead permanecerá
-  /// na lista até um master concluir o vínculo.
+  /// Confirma o compartilhamento do acesso sem trocar os dados do lead.
+  /// Usuários que não são clientes nunca podem receber esse contrato.
   Future<bool> _applyClientReuseDecision(
     BuildContext context,
     UsersRow existing,
@@ -327,15 +322,8 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
           'de converter.',
         );
         return false;
-      case ClientReuseDecision.bloquearOutroLead:
-        showWriteError(
-          context,
-          'Este e-mail já pertence ao cliente '
-          '"${existing.fullname ?? existing.email}", vinculado a outro '
-          'lead — o contrato sairia no cadastro dele. Corrija o e-mail '
-          'antes de converter.',
-        );
-        return false;
+      case ClientReuseDecision.confirmarAcessoCompartilhado:
+        return confirmSharedClientAccess(context, existing.email);
       case ClientReuseDecision.reusarEVincular:
         // The RPC links the lead in the same transaction as the contract.
         return true;
@@ -5206,7 +5194,8 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
                           ),
                         ),
                         if (_ready)
-                          ProposalItemsEditor(
+                          SalesConfigurationEditor(proposalId: widget.proposalId, editable: _canEditProposal),
+                        ProposalItemsEditor(
                             items: _items,
                             canDiscount: _canDiscount,
                             onAdd: _canEditProposal && !_savingItems ? () => _editItem() : null,

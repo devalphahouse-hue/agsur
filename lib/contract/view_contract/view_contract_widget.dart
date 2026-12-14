@@ -1,3 +1,5 @@
+import '/proposal/components/sales_configuration.dart';
+import '/security/client_access_actions.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/core_ui/core_ui.dart';
@@ -127,14 +129,31 @@ class _ViewContractWidgetState extends State<ViewContractWidget> {
   actions.ContractPdfUnit? _contractUnit;
   ContractRow? _contract;
   bool _requestingChange = false;
+  bool _contractEditAllowed = false;
 
-  bool get _canEditContract => widget.typeAccess == 'edit' &&
+  bool get _canEditContract => widget.typeAccess == 'edit' && _contractEditAllowed &&
       AccessControl.canEditFunil(AccessControl.roleOf(_model.user?.firstOrNull));
+
+  Future<void> _editContractItem(ProposalItemDraft item) async {
+    final changed=await editProposalItem(context,item:item,canDiscount:AccessControl.canDiscount(AccessControl.current));
+    if(changed==null || !mounted || !_canEditContract)return;
+    try{
+      await SupaFlow.client.from('proposal_item').update({'quantity':changed.quantity,'discount_percent':changed.discount,if(changed.catalogId==null) ...{'manual_name':changed.name,'unit_price':changed.price}}).eq('id',changed.savedId!).eq('proposal_id',widget.proposalId!).select('id').single();
+      final response=await GetProposalDetailsCall.call(pProposalId:widget.proposalId);
+      if(!response.succeeded)throw StateError('Recarregue o contrato.');
+      FFAppState().asGetProposalDetails.proposalOptionalItems=GetProposalDetailsCall.objProposalOptionItems(response.jsonBody) ?? [];
+      FFAppState().asGetProposalDetails.proposal=GetProposalDetailsCall.objProposal(response.jsonBody)!;
+      await _loadContractAircraft();
+      if(mounted)setState((){});
+    }catch(e){if(mounted)showWriteError(context,e is PostgrestException?e.message:'Não foi possível atualizar o contrato.');}
+  }
 
   Future<void> _loadContractAircraft() async {
     try {
       final id = widget.proposalId;
       if (id == null || id.isEmpty) return;
+      final allowed=await SupaFlow.client.rpc('can_edit_contract_proposal',params:{'p_id':id});
+      if(mounted)setState(()=>_contractEditAllowed=allowed==true);
       final contract = await loadContractForProposal(id);
       if (mounted) setState(() => _contract = contract);
       final unit = await loadContractPdfUnit(id, contract: contract);
@@ -262,6 +281,7 @@ class _ViewContractWidgetState extends State<ViewContractWidget> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        ClientAccessActions(proposalId: widget.proposalId),
                         Center(
                           child: ConstrainedBox(
                             constraints: BoxConstraints(maxWidth: double.infinity),
@@ -3934,7 +3954,10 @@ class _ViewContractWidgetState extends State<ViewContractWidget> {
                             },
                           ),
                         ),
+                        SalesConfigurationEditor(proposalId: widget.proposalId, editable: AccessControl.canEditFunil(AccessControl.current), onSaved: _loadContractAircraft),
                         ProposalItemsEditor(
+                          canDiscount: AccessControl.canDiscount(AccessControl.current),
+                          onEdit: _canEditContract ? _editContractItem : null,
                           items: (FFAppState().asGetProposalDetails.proposalOptionalItems ?? [])
                               .map(ProposalItemDraft.fromSaved).toList(),
                         ),

@@ -37,6 +37,7 @@ class ProposalItemDraft {
 
   Map<String, dynamic> toDatabase() => {
         if (catalogId != null) 'aircraft_item_id': catalogId,
+        'quantity': quantity,
         if (catalogId == null) ...{
           'manual_name': name,
           'quantity': quantity,
@@ -78,7 +79,10 @@ class ProposalItemsEditor extends StatelessWidget {
               runSpacing: 8,
               children: [
                 Text('Itens da proposta',
-                    style: Theme.of(context).textTheme.titleMedium),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600)),
                 if (onAdd != null)
                   AppSecondaryButton(
                     label: 'Adicionar item manual',
@@ -90,22 +94,24 @@ class ProposalItemsEditor extends StatelessWidget {
             for (final item in items)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(item.name),
-                subtitle: Text([
-                  '${item.quantity} × ${money.format(item.price)}',
-                  if (item.discount > 0)
-                    '${proposalEntryLabel(item.discount / 100)} de desconto',
-                  money.format(item.total),
-                ].join(' · ')),
+                title: Text(item.name,
+                    style: const TextStyle(color: Colors.white)),
+                subtitle: Text(
+                    [
+                      '${item.quantity} × ${money.format(item.price)}',
+                      if (item.discount > 0)
+                        '${proposalEntryLabel(item.discount / 100)} de desconto',
+                      money.format(item.total),
+                    ].join(' · '),
+                    style: const TextStyle(color: Colors.white70)),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (onEdit != null &&
-                        (item.catalogId == null || canDiscount))
+                    if (onEdit != null)
                       IconButton(
                         tooltip: item.catalogId == null
                             ? 'Editar item'
-                            : 'Editar desconto',
+                            : 'Editar quantidade e desconto',
                         icon: const Icon(Icons.edit_outlined),
                         onPressed: () => onEdit!(item),
                       ),
@@ -173,7 +179,7 @@ class _ItemDialogState extends State<_ItemDialog> {
     final manual = widget.item?.catalogId == null;
     const decimal = TextInputType.numberWithOptions(decimal: true);
     return AlertDialog(
-      title: Text(manual ? 'Item manual' : 'Desconto do item'),
+      title: Text(manual ? 'Item manual' : 'Editar item da proposta'),
       content: Form(
         key: _form,
         child: SingleChildScrollView(
@@ -181,6 +187,17 @@ class _ItemDialogState extends State<_ItemDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (!manual) Text(widget.item!.name),
+              TextFormField(
+                controller: _quantity,
+                decoration: const InputDecoration(labelText: 'Quantidade'),
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final n = int.tryParse(value!.trim());
+                  return n == null || n < 1 || n > 100000
+                      ? 'Quantidade inválida.'
+                      : null;
+                },
+              ),
               if (manual) ...[
                 TextFormField(
                   controller: _name,
@@ -188,17 +205,6 @@ class _ItemDialogState extends State<_ItemDialog> {
                   maxLength: 240,
                   validator: (value) =>
                       value!.trim().isEmpty ? 'Informe a descrição.' : null,
-                ),
-                TextFormField(
-                  controller: _quantity,
-                  decoration: const InputDecoration(labelText: 'Quantidade'),
-                  keyboardType: TextInputType.number,
-                  validator: (value) {
-                    final n = int.tryParse(value!.trim());
-                    return n == null || n < 1 || n > 100000
-                        ? 'Quantidade inválida.'
-                        : null;
-                  },
                 ),
                 TextFormField(
                   controller: _price,

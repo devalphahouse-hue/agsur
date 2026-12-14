@@ -1,3 +1,4 @@
+import '/proposal/components/sales_configuration.dart';
 import '/backend/supabase/supabase.dart';
 import '/security/action_feedback.dart';
 import '/security/write_guard.dart';
@@ -607,537 +608,10 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                       ),
                     );
                   } else if (widget!.order == 1) {
-                    return Form(
-                      key: _model.formKey3,
-                      autovalidateMode: AutovalidateMode.disabled,
-                      child: Padding(
-                        padding: EdgeInsets.all(24.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            TextFormField(
-                              controller: _model.tFStripeColorTextController,
-                              focusNode: _model.tFStripeColorFocusNode,
-                              autofocus: false,
-                              obscureText: false,
-                              decoration: InputDecoration(
-                                isDense: false,
-                                labelText: 'Cor da faixa',
-                                labelStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                hintText: 'Cor da faixa',
-                                hintStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Color(0x72FFFFFF),
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                filled: true,
-                                fillColor: Color(0xFF404040),
-                              ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryBackground,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                              cursorColor: FlutterFlowTheme.of(context)
-                                  .secondaryBackground,
-                              validator: _model
-                                  .tFStripeColorTextControllerValidator
-                                  .asValidator(context),
-                            ),
-                            TextFormField(
-                              controller: _model.tFFilterTextController,
-                              focusNode: _model.tFFilterFocusNode,
-                              autofocus: false,
-                              obscureText: false,
-                              decoration: InputDecoration(
-                                isDense: false,
-                                labelText: 'Filtro de Ar',
-                                labelStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                hintText: 'Filtro de Ar',
-                                hintStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Color(0x72FFFFFF),
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                filled: true,
-                                fillColor: Color(0xFF404040),
-                              ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryBackground,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                              cursorColor: FlutterFlowTheme.of(context)
-                                  .secondaryBackground,
-                              validator: _model.tFFilterTextControllerValidator
-                                  .asValidator(context),
-                            ),
-                            TextFormField(
-                              controller: _model.tFPanelTextController,
-                              focusNode: _model.tFPanelFocusNode,
-                              autofocus: false,
-                              obscureText: false,
-                              decoration: InputDecoration(
-                                isDense: false,
-                                labelText: 'Painel',
-                                labelStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                hintText: 'Painel',
-                                hintStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Color(0x72FFFFFF),
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                filled: true,
-                                fillColor: Color(0xFF404040),
-                              ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryBackground,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                              cursorColor: FlutterFlowTheme.of(context)
-                                  .secondaryBackground,
-                              validator: _model.tFPanelTextControllerValidator
-                                  .asValidator(context),
-                            ),
-                            TextFormField(
-                              controller: _model.tFDescTecnicaTextController,
-                              focusNode: _model.tFDescTecnicaFocusNode,
-                              autofocus: false,
-                              obscureText: false,
-                              maxLines: 3,
-                              minLines: 2,
-                              decoration: InputDecoration(
-                                isDense: false,
-                                labelText: 'Descrição Técnica',
-                                labelStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                hintText: 'Descrição Técnica',
-                                hintStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Color(0x72FFFFFF),
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                filled: true,
-                                fillColor: Color(0xFF404040),
-                              ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryBackground,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                              cursorColor: FlutterFlowTheme.of(context)
-                                  .secondaryBackground,
-                              validator: _model
-                                  .tFDescTecnicaTextControllerValidator
-                                  .asValidator(context),
-                            ),
-                            Align(
-                              alignment: AlignmentDirectional(1.0, 0.0),
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    4.0, 16.0, 4.0, 16.0),
-                                child: FFButtonWidget(
-                                  onPressed: () async {
-                                    if (_model.formKey3.currentState == null ||
-                                        !_model.formKey3.currentState!
-                                            .validate()) {
-                                      return;
-                                    }
-                                    await _saveTrackingDetails({
-                                      'customization_description': _model.tFDescTecnicaTextController?.text ?? '',
-                                    });
-                                    if (widget.onConfiguration != null) {
-                                      await widget.onConfiguration!.call(
-                                        _model.tFStripeColorTextController.text,
-                                        _model.tFFilterTextController.text,
-                                        _model.tFPanelTextController.text,
-                                        true,
-                                        widget.userAircraftId ?? '',
-                                        widget.idTracking!,
-                                      );
-                                    } else {
-                                      // Eye icon edit mode: save directly to user_aircraft
-                                      if (widget.userAircraftId != null && widget.userAircraftId!.isNotEmpty) {
-                                        await UserAircraftTable().update(
-                                          data: {
-                                            'stripe_color': _model.tFStripeColorTextController.text,
-                                            'air_filter': _model.tFFilterTextController.text,
-                                            'panel': _model.tFPanelTextController.text,
-                                          },
-                                          matchingRows: (rows) => rows.eqOrNull('id', widget.userAircraftId!),
-                                        );
-                                      }
-                                      Navigator.of(context, rootNavigator: true).pop();
-                                    }
-                                  },
-                                  text: 'Cadastrar',
-                                  options: FFButtonOptions(
-                                    height: 48.0,
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        48.0, 0.0, 48.0, 0.0),
-                                    iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                        0.0, 0.0, 0.0, 0.0),
-                                    color: FlutterFlowTheme.of(context).primary,
-                                    textStyle: FlutterFlowTheme.of(context)
-                                        .titleSmall
-                                        .override(
-                                          font: GoogleFonts.inter(
-                                            fontWeight:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleSmall
-                                                    .fontWeight,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleSmall
-                                                    .fontStyle,
-                                          ),
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
-                                          fontSize: 14.0,
-                                          letterSpacing: 0.0,
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .titleSmall
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .titleSmall
-                                                  .fontStyle,
-                                        ),
-                                    elevation: 0.0,
-                                    borderRadius: BorderRadius.circular(8.0),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ].divide(SizedBox(height: 20.0)),
-                        ),
-                      ),
-                    );
+                    return TrackingConfigurationEditor(userAircraftId: widget.userAircraftId!, onSaved: () async {
+                      await widget.onConfirmStep?.call(widget.idTracking!);
+                      if(mounted) Navigator.of(context, rootNavigator: true).pop();
+                    });
                   } else if (widget!.order == 2) {
                     return Form(
                       key: _model.formKey1,
@@ -1270,10 +744,10 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                             .validate()) {
                                       return;
                                     }
-                                    await _saveTrackingDetails({
+                                    if (!await _saveTrackingDetails({
                                       'invoice_number':
                                           _model.tXTinvoiceTextController.text,
-                                    });
+                                    })) return;
                                     await widget.onConfirmStep
                                         ?.call(widget.idTracking!);
                                     Navigator.of(context, rootNavigator: true).pop();
@@ -1606,12 +1080,12 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                     }
                                     // Persistência sem coluna nova:
                                     // Sim => equipment_type = modelo; Não => null.
-                                    await _saveTrackingDetails({
+                                    if (!await _saveTrackingDetails({
                                       'equipment_type':
                                           _model.reserveAgriculturalEquipment
                                               ? modelo
                                               : null,
-                                    });
+                                    })) return;
                                     await widget.onConfirmStep
                                         ?.call(widget.idTracking!);
                                     Navigator.of(context, rootNavigator: true).pop();
@@ -1997,11 +1471,11 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                 4.0, 16.0, 4.0, 16.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({
+                                if (!await _saveTrackingDetails({
                                   'fiscal_benefit_active':
                                       _model.fiscalBenefitActive,
                                   'has_radar': _model.hasRadar,
-                                });
+                                })) return;
                                 await widget.onConfirmStep
                                     ?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
@@ -2176,10 +1650,10 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                             .validate()) {
                                       return;
                                     }
-                                    await _saveTrackingDetails({
+                                    if (!await _saveTrackingDetails({
                                       'broker_name': _model
                                           .tXTNomeDespachanteTextController.text,
-                                    });
+                                    })) return;
                                     await widget.onConfirmStep
                                         ?.call(widget.idTracking!);
                                     Navigator.of(context, rootNavigator: true).pop();
@@ -2245,7 +1719,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                               obscureText: false,
                               decoration: InputDecoration(
                                 isDense: false,
-                                labelText: 'Prefixo',
+                                labelText: 'Prefixo Americano',
                                 labelStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -2267,7 +1741,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                           .labelMedium
                                           .fontStyle,
                                     ),
-                                hintText: 'Prefixo',
+                                hintText: 'Prefixo Americano',
                                 hintStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -2355,7 +1829,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                               obscureText: false,
                               decoration: InputDecoration(
                                 isDense: false,
-                                labelText: 'Marca',
+                                labelText: 'Prefixo Brasileiro',
                                 labelStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -2377,7 +1851,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                           .labelMedium
                                           .fontStyle,
                                     ),
-                                hintText: 'Marca',
+                                hintText: 'Prefixo Brasileiro',
                                 hintStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -2527,6 +2001,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                   onPressed: () async {
                                     final selectedFiles = await selectFiles(
                                       storageFolderPath: '',
+                                      allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
                                       multiFile: false,
                                     );
                                     if (selectedFiles != null) {
@@ -2554,9 +2029,12 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                           bucketName: 'AGSur',
                                           selectedFiles: selectedFiles,
                                         );
+                                      } catch (error, stack) {
+                                        await Sentry.captureException(error, stackTrace: stack);
+                                        if (mounted) showWriteError(context, 'Não foi possível substituir o documento. O anexo anterior foi mantido. Tente novamente.');
+                                        return;
                                       } finally {
-                                        _model.isDataUploading_uploadDataPh0 =
-                                            false;
+                                        if (mounted) safeSetState(() => _model.isDataUploading_uploadDataPh0 = false);
                                       }
                                       if (selectedUploadedFiles.length ==
                                               selectedFiles.length &&
@@ -2574,9 +2052,9 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                       }
                                     }
                                   },
-                                  text: 'Upload',
+                                  text: _model.uploadedFileUrl_uploadDataPh0.isEmpty ? 'Anexar documento' : 'Substituir documento',
                                   options: FFButtonOptions(
-                                    width: 150.0,
+                                    width: 230.0,
                                     height: 40.0,
                                     padding: EdgeInsetsDirectional.fromSTEB(
                                         16.0, 0.0, 16.0, 0.0),
@@ -2625,14 +2103,14 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                             .validate()) {
                                       return;
                                     }
-                                    await _saveTrackingDetails({
+                                    if (!await _saveTrackingDetails({
                                       'prefix':
                                           _model.tXTPrefixoTextController.text,
                                       'brand':
                                           _model.tXTMarcaTextController.text,
                                       'prefix_file_url': _model
                                           .uploadedFileUrl_uploadDataPh0,
-                                    });
+                                    })) return;
                                     await widget.onConfirmStep
                                         ?.call(widget.idTracking!);
                                     Navigator.of(context, rootNavigator: true).pop();
@@ -2791,7 +2269,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                               alignment: AlignmentDirectional(1.0, 0.0),
                               child: FFButtonWidget(
                                 onPressed: () async {
-                                  await _saveTrackingDetails({
+                                  if (!await _saveTrackingDetails({
                                     'payment_method': _model.paymentMethod,
                                     'fin_doc': _model.finDoc,
                                     'fin_contadora': _model.finContadora,
@@ -2801,7 +2279,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                     'fin_refs_comerciais': _model.finRefsComerciais,
                                     'fin_ref_bancaria': _model.finRefBancaria,
                                     'fin_fotos_operacao': _model.finFotosOperacao,
-                                  });
+                                  })) return;
                                   if (widget.idTracking != null) {
                                     await widget.onConfirmStep?.call(widget.idTracking!);
                                   }
@@ -2965,10 +2443,10 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                             .validate()) {
                                       return;
                                     }
-                                    await _saveTrackingDetails({
+                                    if (!await _saveTrackingDetails({
                                       'insurance_company': _model
                                           .tXTSeguradoraTextController.text,
-                                    });
+                                    })) return;
                                     await widget.onConfirmStep
                                         ?.call(widget.idTracking!);
                                     Navigator.of(context, rootNavigator: true).pop();
@@ -3071,7 +2549,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'reservation_paid': _model.reservationPaid});
+                                if (!await _saveTrackingDetails({'reservation_paid': _model.reservationPaid})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3136,7 +2614,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'five_percent_paid': _model.fivePercentPaid});
+                                if (!await _saveTrackingDetails({'five_percent_paid': _model.fivePercentPaid})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3201,7 +2679,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'financing_approved': _model.financingApproved});
+                                if (!await _saveTrackingDetails({'financing_approved': _model.financingApproved})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3266,7 +2744,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'pre_contract_signed': _model.preContractSigned});
+                                if (!await _saveTrackingDetails({'pre_contract_signed': _model.preContractSigned})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3331,7 +2809,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'insurance_policy_sent': _model.insurancePolicySent});
+                                if (!await _saveTrackingDetails({'insurance_policy_sent': _model.insurancePolicySent})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3367,7 +2845,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'entry_payment_info': 'confirmed'});
+                                if (!await _saveTrackingDetails({'entry_payment_info': 'confirmed'})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3424,7 +2902,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                     'ofic_flight_test': _model.oficFlightTest, 'ofic_form_337': _model.oficForm337,
                                     'ofic_lista_componentes': _model.oficListaComponentes, 'ofic_lista_ads': _model.oficListaAds,
                                   };
-                                  await _saveTrackingDetails(oficData);
+                                  if (!await _saveTrackingDetails(oficData)) return;
                                   final allOficChecked = _model.oficInvoice && _model.oficExportCertificate && _model.oficBillOfSale && _model.oficTecat && _model.oficAadsac && _model.oficGendec && _model.oficSpecialAirworthness && _model.oficSeguroReta && _model.oficBoletoReta && _model.oficComprovanteReta && _model.oficDocsDespachante && _model.oficCopiaCadernetas && _model.oficPesoBalanceamento && _model.oficDesregistro && _model.oficFlightTest && _model.oficForm337 && _model.oficListaComponentes && _model.oficListaAds;
                                   if (allOficChecked) {
                                     if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
@@ -3493,7 +2971,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'final_contract_signed': _model.finalContractSigned});
+                                if (!await _saveTrackingDetails({'final_contract_signed': _model.finalContractSigned})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3540,7 +3018,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                     'desp_special_airworthness': _model.despSpecialAirworthness, 'desp_seguro_reta': _model.despSeguroReta,
                                     'desp_boleto_reta': _model.despBoletoReta, 'desp_comprovante_reta': _model.despComprovanteReta,
                                   };
-                                  await _saveTrackingDetails(despData);
+                                  if (!await _saveTrackingDetails(despData)) return;
                                   final allDespChecked = _model.despCnd && _model.despInvoice && _model.despExportCertificate && _model.despBillOfSale && _model.despTecat && _model.despAvanac && _model.despGendec && _model.despSpecialAirworthness && _model.despSeguroReta && _model.despBoletoReta && _model.despComprovanteReta;
                                   if (allDespChecked && widget.idTracking != null) {
                                     await widget.onConfirmStep?.call(widget.idTracking!);
@@ -3609,7 +3087,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                             alignment: AlignmentDirectional(1.0, 0.0),
                             child: FFButtonWidget(
                               onPressed: () async {
-                                await _saveTrackingDetails({'customs_status': _model.customsStatus, 'customs_cnd': _model.customsCnd});
+                                if (!await _saveTrackingDetails({'customs_status': _model.customsStatus, 'customs_cnd': _model.customsCnd})) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },
@@ -3759,7 +3237,7 @@ class _ModalTrackingWidgetState extends State<ModalTrackingWidget>
                                   'ca_document_url': _model.uploadedFileUrl_caDoc.isNotEmpty ? _model.uploadedFileUrl_caDoc : null,
                                   'cm_document_url': _model.uploadedFileUrl_cmDoc.isNotEmpty ? _model.uploadedFileUrl_cmDoc : null,
                                 };
-                                await _saveTrackingDetails(docData);
+                                if (!await _saveTrackingDetails(docData)) return;
                                 if (widget.idTracking != null) await widget.onConfirmStep?.call(widget.idTracking!);
                                 Navigator.of(context, rootNavigator: true).pop();
                               },

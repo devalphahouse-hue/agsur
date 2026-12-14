@@ -319,3 +319,86 @@ test('manager swaps the contracted model without viewing receivables and seller 
     await db.close();
   }
 });
+
+// December requests execute the complete migration, including its real guards.
+async function setupDecember(seedLegacy = false) {
+  const db=await setupAdjustments();
+  await db.exec(`RESET ROLE;
+    ALTER TABLE public.user_aircraft ADD COLUMN panel text, ADD COLUMN stripe_color text, ADD COLUMN air_filter text;
+    ALTER TABLE public.leads ADD COLUMN wa_opt_out boolean DEFAULT false;
+    ALTER TABLE public.users ADD COLUMN is_active boolean DEFAULT true;
+    CREATE FUNCTION public.auth_is_admin_master() RETURNS boolean LANGUAGE sql AS $$ SELECT auth.uid()='${admin}'::uuid $$;
+  `);
+  if(seedLegacy) await db.exec(`INSERT INTO public.proposal(id,lead_id,aircraft_id,created_by) VALUES('${proposal}','${lead}','${aircraft}','${admin}'); INSERT INTO public.user_aircraft(proposal_id,panel,stripe_color,air_filter) VALUES('${proposal}','Analogio','Faixa Azul','redondo');`);
+  await db.exec(await readFile(new URL('../migrations/20261210160000_requested_sales_adjustments.sql',import.meta.url),'utf8'));
+  await db.exec(`UPDATE public.available_aircrafts SET delivery_date=current_date+250 WHERE id='${firstUnit}'`);
+  await useRole(db,admin);
+  return db;
+}
+const saveConfig=db=>db.query("select public.save_sales_configuration($1,'MVP','Azul','Xflow')",[proposal]);
+
+test('December: catalog quantity overrides recalculate price but cannot replace the catalog unit price',async()=>{
+ const db=await setupDecember();try{
+  await useRole(db,seller);
+  await assert.rejects(db.query('select public.create_configured_proposal($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8::jsonb)',[proposal,lead,aircraft,firstUnit,'123456',JSON.stringify({...financing,initial_deposit:.10}),'[]','{}']),/painel, faixa e filtro/);
+  assert.equal(await count(db,'proposal'),0,'incomplete configuration rolls back the whole registration');
+  await createWithItems(db,[{aircraft_item_id:optional,quantity:50}]);
+  assert.equal(Number((await db.query('select fullprice from public.proposal')).rows[0].fullprice),147500);
+  await db.query('update public.proposal_item set quantity=3 where proposal_id=$1',[proposal]);
+  assert.equal(Number((await db.query('select fullprice from public.proposal')).rows[0].fullprice),102850);
+  await assert.rejects(db.exec('update public.proposal_item set unit_price=1'),/preço unitário/);
+  await assert.rejects(db.exec('update public.proposal_item set quantity=0'),/quantity_valid/);
+  const unit=(await db.query('select negotiation_sellers from public.vw_stock_units where id=$1',[firstUnit])).rows[0];
+  assert.match(unit.negotiation_sellers.join(),/Vendedor.*123456/);
+ }finally{await db.close();}
+});
+
+test('December: shared email preserves each lead, requires configuration and copies it to tracking',async()=>{
+ const db=await setupDecember();try{
+  await createWithItems(db,[]);
+  await assert.rejects(convert(db),/painel, faixa e filtro/);
+  assert.equal(await count(db,'contract'),0);
+  await saveConfig(db);
+  assert.equal((await db.query('select * from public.get_proposal_details($1)',[proposal])).rows[0].proposal.configuration_panel,'MVP');
+  const otherLead='99999999-9999-4999-8999-999999999999';
+  await db.query("insert into public.users(id,email,profile_type,lead_id) values($1,'qa@example.com','Cliente',$2)",[client,otherLead]);
+  await convert(db);
+  assert.equal((await db.query('select lead_id from public.users where id=$1',[client])).rows[0].lead_id,otherLead);
+  assert.equal((await db.query('select lead_id from public.proposal')).rows[0].lead_id,lead);
+  assert.deepEqual((await db.query('select panel,stripe_color,air_filter from public.user_aircraft')).rows[0],{panel:'MVP',stripe_color:'Azul',air_filter:'Xflow'});
+ }finally{await db.close();}
+});
+
+test('December: administrator editing closes at deadline and reopens only after authorized override',async()=>{
+ const db=await setupDecember();try{
+  await createWithItems(db,[{aircraft_item_id:optional}]); await saveConfig(db);await convert(db);
+  await db.exec('update public.proposal_item set quantity=4');
+  assert.equal(Number((await db.query('select fullprice from public.contract')).rows[0].fullprice),103800);
+  assert.equal(Number((await db.query('select fullprice from public.sales')).rows[0].fullprice),103800);
+  assert.equal(Number((await db.query('select company_commission from public.sales')).rows[0].company_commission),2076);
+  await db.exec("update public.proposal set configuration_deadline_override=current_date-1");
+  await assert.rejects(db.exec('update public.proposal_item set quantity=5'),/propostas abertas/);
+  await assert.rejects(db.query("select public.save_sales_configuration($1,'Analógico','Verde','Redondo')",[proposal]),/Prazo de edição/);
+  await assert.rejects(db.exec("update public.user_aircraft set panel='Analógico'"),/Prazo/);
+  await assert.rejects(db.exec('update public.proposal_financing set term_length=7'),/Prazo/);
+  await useRole(db,seller);
+  await assert.rejects(db.exec('update public.proposal set configuration_deadline_override=current_date+10'),/administrador|administradores/);
+  await useRole(db,admin);
+  await assert.rejects(db.query('select public.admin_set_client_password($1,null)',[client]),/12 a 128/);
+  await db.exec('update public.proposal set configuration_deadline_override=current_date+11');
+  assert.ok(!(await db.query('select * from public.operational_notifications()')).rows.some(n=>n.title.includes('Prazo de personalização')));
+  await db.exec('update public.proposal set configuration_deadline_override=current_date+10');
+  await db.query("select public.save_sales_configuration($1,'Analógico','Verde','Redondo')",[proposal]);
+  assert.equal((await db.query('select panel from public.user_aircraft')).rows[0].panel,'Analógico');
+  const notices=(await db.query('select * from public.operational_notifications()')).rows;
+  assert.equal(notices.find(n=>n.title.includes('Prazo de personalização')).record_id,(await db.query('select id from public.user_aircraft')).rows[0].id);
+ }finally{await db.close();}
+});
+
+ test('December: legacy personalization is preserved and normalized for the new editor',async()=>{
+ const db=await setupDecember(true);try{
+  const p=(await db.query('select configuration_panel,configuration_stripe,configuration_filter from public.proposal')).rows[0];
+  assert.deepEqual(p,{configuration_panel:'Analógico',configuration_stripe:'Azul',configuration_filter:'Redondo'});
+  assert.equal((await db.query('select panel from public.user_aircraft')).rows[0].panel,'Analogio');
+ }finally{await db.close();}
+ });

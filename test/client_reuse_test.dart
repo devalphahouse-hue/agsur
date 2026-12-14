@@ -45,7 +45,7 @@ void main() {
     }
   });
 
-  test('cliente de OUTRO lead → bloquearOutroLead (caso Maria Silva)', () {
+  test('cliente de outro lead exige confirmação do acesso compartilhado', () {
     expect(
       decideClientReuse(
         proposalLeadId: leadDaProposta,
@@ -53,7 +53,7 @@ void main() {
         existingIsCliente: true,
         existingLeadId: outroLead,
       ),
-      ClientReuseDecision.bloquearOutroLead,
+      ClientReuseDecision.confirmarAcessoCompartilhado,
     );
   });
 

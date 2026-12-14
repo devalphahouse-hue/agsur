@@ -15,6 +15,9 @@ class ProposalStruct extends BaseStruct {
     String? createdBy,
     String? idRef,
     this.deliveryDate,
+    this.configurationPanel,
+    this.configurationStripe,
+    this.configurationFilter,
     this.isContract = false,
   })  : _id = id,
         _leadId = leadId,
@@ -26,6 +29,9 @@ class ProposalStruct extends BaseStruct {
 
   final DateTime? deliveryDate;
   final bool isContract;
+  final String? configurationPanel;
+  final String? configurationStripe;
+  final String? configurationFilter;
 
   // "id" field.
   String? _id;
@@ -82,6 +88,9 @@ class ProposalStruct extends BaseStruct {
         id: data['id'] as String?,
         deliveryDate: DateTime.tryParse(data['delivery_date'] as String? ?? ''),
         isContract: data['is_contract'] == true,
+        configurationPanel: data['configuration_panel'] as String?,
+        configurationStripe: data['configuration_stripe'] as String?,
+        configurationFilter: data['configuration_filter'] as String?,
         leadId: data['lead_id'] as String?,
         aircraftId: data['aircraft_id'] as String?,
         fullprice: castToType<double>(data['fullprice']),
@@ -97,6 +106,9 @@ class ProposalStruct extends BaseStruct {
         'id': _id,
         'delivery_date': deliveryDate?.toIso8601String(),
         'is_contract': isContract,
+        'configuration_panel': configurationPanel,
+        'configuration_stripe': configurationStripe,
+        'configuration_filter': configurationFilter,
         'lead_id': _leadId,
         'aircraft_id': _aircraftId,
         'fullprice': _fullprice,
@@ -109,6 +121,12 @@ class ProposalStruct extends BaseStruct {
   Map<String, dynamic> toSerializableMap() => {
         'delivery_date': serializeParam(deliveryDate, ParamType.DateTime),
         'is_contract': serializeParam(isContract, ParamType.bool),
+        'configuration_panel':
+            serializeParam(configurationPanel, ParamType.String),
+        'configuration_stripe':
+            serializeParam(configurationStripe, ParamType.String),
+        'configuration_filter':
+            serializeParam(configurationFilter, ParamType.String),
         'id': serializeParam(
           _id,
           ParamType.String,
@@ -141,6 +159,12 @@ class ProposalStruct extends BaseStruct {
 
   static ProposalStruct fromSerializableMap(Map<String, dynamic> data) =>
       ProposalStruct(
+        configurationPanel: deserializeParam(
+            data['configuration_panel'], ParamType.String, false),
+        configurationStripe: deserializeParam(
+            data['configuration_stripe'], ParamType.String, false),
+        configurationFilter: deserializeParam(
+            data['configuration_filter'], ParamType.String, false),
         deliveryDate:
             deserializeParam(data['delivery_date'], ParamType.DateTime, false),
         isContract: deserializeParam<bool>(
@@ -195,12 +219,25 @@ class ProposalStruct extends BaseStruct {
         fullprice == other.fullprice &&
         createdAt == other.createdAt &&
         createdBy == other.createdBy &&
-        idRef == other.idRef;
+        idRef == other.idRef &&
+        configurationPanel == other.configurationPanel &&
+        configurationStripe == other.configurationStripe &&
+        configurationFilter == other.configurationFilter;
   }
 
   @override
-  int get hashCode => const ListEquality()
-      .hash([id, leadId, aircraftId, fullprice, createdAt, createdBy, idRef]);
+  int get hashCode => const ListEquality().hash([
+        id,
+        leadId,
+        aircraftId,
+        fullprice,
+        createdAt,
+        createdBy,
+        idRef,
+        configurationPanel,
+        configurationStripe,
+        configurationFilter
+      ]);
 }
 
 ProposalStruct createProposalStruct({

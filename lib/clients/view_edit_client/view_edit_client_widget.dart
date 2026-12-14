@@ -1,3 +1,4 @@
+import '/security/client_access_actions.dart';
 import '/pages/shared/contact_timeline/contact_timeline_widget.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/supabase/supabase.dart';
@@ -228,6 +229,7 @@ class _ViewEditClientWidgetState extends State<ViewEditClientWidget> {
                     child: Column(
                       mainAxisSize: MainAxisSize.max,
                       children: [
+                        ClientAccessActions(leadId: widget.leadId),
                         Center(
                           child: ConstrainedBox(
                             constraints: BoxConstraints(maxWidth: double.infinity),
@@ -3505,12 +3507,6 @@ class _ViewEditClientWidgetState extends State<ViewEditClientWidget> {
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                AppSecondaryButton(
-                                                  label: 'Reenviar senha',
-                                                  icon: Icons.lock_reset_rounded,
-                                                  onPressed: _resendPassword,
-                                                ),
-                                                const SizedBox(width: 10),
                                                 FFButtonWidget(
                                               onPressed: () async {
                                                 // E-mail primeiro (RPC troca o

@@ -284,7 +284,7 @@ class _StockUnitPickerModalState extends State<StockUnitPickerModal> {
                   ),
                   if (widget.aircraftId == null)
                     _Chip(
-                      label: '★ Só destaques',
+                      label: 'Só destaques',
                       selected: _onlyFeatured,
                       onTap: () => setState(() => _onlyFeatured = !_onlyFeatured),
                     ),
@@ -390,6 +390,8 @@ class _StockUnitPickerModalState extends State<StockUnitPickerModal> {
                     ),
                   ),
                   Text(stockDeliveryLabel(u.deliveryDate)),
+                  if (negotiating && u.negotiationSellers.isNotEmpty)
+                    Text('Vendedor: ${u.negotiationSellers.join(', ')}', style: const TextStyle(color: Colors.white70)),
                   if (negotiating)
                     Text('${proposals.length} ${proposals.length == 1 ? 'proposta' : 'propostas'} · ${proposals.map((ref) => '#$ref').join(', ')}'),
                 ],

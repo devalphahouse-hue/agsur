@@ -53,10 +53,11 @@ class CancelamentoInfo {
 Future<CancelamentoInfo?> askCancelContract(
   BuildContext context, {
   required String referencia,
+  String? whatsappUnavailableReason,
 }) {
   return showDialog<CancelamentoInfo>(
     context: context,
-    builder: (dialogContext) => _CancelDialog(referencia: referencia),
+    builder: (dialogContext) => _CancelDialog(referencia: referencia, whatsappUnavailableReason: whatsappUnavailableReason),
   );
 }
 
@@ -213,7 +214,8 @@ class _Linha extends StatelessWidget {
 }
 
 class _CancelDialog extends StatefulWidget {
-  const _CancelDialog({required this.referencia});
+  const _CancelDialog({required this.referencia, this.whatsappUnavailableReason});
+  final String? whatsappUnavailableReason;
   final String referencia;
 
   @override
@@ -226,6 +228,12 @@ class _CancelDialogState extends State<_CancelDialog> {
   String? _erro;
   DateTime? _followUpAt;
   bool _whatsAppConsent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _obs.addListener(() { if (_erro != null && mounted) setState(() => _erro = null); });
+  }
 
   Future<void> _schedule() async {
     final now = DateTime.now();
@@ -410,11 +418,14 @@ class _CancelDialogState extends State<_CancelDialog> {
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text(
-                        'Avisar também no WhatsApp autorizado do vendedor'),
+                        'Avisar também no WhatsApp autorizado do vendedor', style: TextStyle(color: Colors.white)),
                     value: _whatsAppConsent,
-                    onChanged: (enabled) =>
+                    onChanged: widget.whatsappUnavailableReason != null ? null : (enabled) =>
                         setState(() => _whatsAppConsent = enabled ?? false),
                   ),
+                if (_followUpAt != null && widget.whatsappUnavailableReason != null)
+                  Text(widget.whatsappUnavailableReason!, style: const TextStyle(color: Colors.amber)),
+                const Text('O contrato fica em Contratos, no filtro Cancelados. O cliente permanece em Clientes; o retorno aparece nas notificações internas.', style: TextStyle(color: Colors.white70, fontSize: 12)),
                 if (_erro != null) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -426,8 +437,10 @@ class _CancelDialogState extends State<_CancelDialog> {
                   ),
                 ],
                 const SizedBox(height: 22),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),

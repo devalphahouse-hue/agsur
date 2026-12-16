@@ -4764,7 +4764,7 @@ class _ViewEditProposalWidgetState extends State<ViewEditProposalWidget> {
                                 );
                               }
 
-                              final categories = categoriesSnapshot.data!;
+                              final categories = visibleProposalOptionalCategories(categoriesSnapshot.data!);
                               if (categories.isEmpty) {
                                 return Center(
                                   child: EmptyAllListsWidget(),

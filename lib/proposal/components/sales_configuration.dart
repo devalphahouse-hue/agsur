@@ -4,6 +4,19 @@ import '/backend/supabase/supabase.dart';
 import '/core_ui/core_ui.dart';
 import '/security/access_control.dart';
 
+/// Panel, stripe and filter are selected in the mandatory configuration editor.
+/// Keep their old catalog group out of proposal optionals without changing the
+/// catalog or previously saved items. Ignore case, spacing and punctuation.
+List<CategoryRow> visibleProposalOptionalCategories(
+        Iterable<CategoryRow> rows) =>
+    rows
+        .where((row) =>
+            row.categoryName
+                .toLowerCase()
+                .replaceAll(RegExp(r'[^a-z0-9]'), '') !=
+            'aeronavepainelfiltrofaixa')
+        .toList();
+
 class SalesConfiguration {
   String? panel, stripe, filter;
   bool get complete => panel != null && stripe != null && filter != null;

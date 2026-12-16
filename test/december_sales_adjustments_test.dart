@@ -1,3 +1,4 @@
+import 'package:a_g_sur_back_office/backend/supabase/supabase.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -59,6 +60,36 @@ void main() {
         home: Scaffold(body: SingleChildScrollView(child: child))));
     await t.pumpAndSettle();
   }
+
+  test(
+      'Configuração aparece somente no bloco obrigatório, mantendo outros opcionais',
+      () {
+    final categories = [
+      CategoryRow({
+        'id': 'configuration',
+        'category_name': 'AERONAVE - PAINEL, FILTRO, FAIXA'
+      }),
+      CategoryRow({
+        'id': 'navigation',
+        'category_name': 'INSTRUMENTOS, INSTALAÇÕES ELÉTRICA E AVIONICOS'
+      }),
+      CategoryRow({'id': 'transfer', 'category_name': 'TRANSLADO'}),
+    ];
+    final visible = visibleProposalOptionalCategories(categories);
+    expect(visible.map((row) => row.id), ['navigation', 'transfer']);
+    expect(categories.length, 3,
+        reason: 'O catálogo e o histórico são preservados.');
+    expect(
+        visibleProposalOptionalCategories([
+          CategoryRow({
+            'id': 'configuration',
+            'category_name': '  Aeronave – painel / filtro / faixa  '
+          }),
+          CategoryRow(
+              {'id': 'upgrade', 'category_name': 'Painel digital adicional'}),
+        ]).map((row) => row.id),
+        ['upgrade']);
+  });
 
   testWidgets(
       'Catalog item quantity is editable by seller without granting discounts',

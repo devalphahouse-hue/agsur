@@ -4878,8 +4878,8 @@ class _CreateProposalWidgetState extends State<CreateProposalWidget> {
                                     ),
                                   );
                                 }
-                                List<CategoryRow> lVCategoriesCategoryRowList =
-                                    snapshot.data!;
+                                final lVCategoriesCategoryRowList =
+                                    visibleProposalOptionalCategories(snapshot.data!);
 
                                 if (lVCategoriesCategoryRowList.isEmpty) {
                                   return Center(
